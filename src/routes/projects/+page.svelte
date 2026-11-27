@@ -84,6 +84,7 @@
 				</div>
 
 				<p class="description">{project.description}</p>
+				<p class="outcome">{project.outcome}</p>
 
 				<ul class="highlights">
 					{#each project.highlights as point (point)}
@@ -180,6 +181,14 @@
 		color: var(--text);
 		opacity: 0.9;
 		max-width: 78ch;
+	}
+
+	.outcome {
+		font-size: 0.9rem;
+		color: var(--text);
+		padding-left: 0.75rem;
+		border-left: 2px solid var(--gold);
+		max-width: 74ch;
 	}
 
 	.highlights {

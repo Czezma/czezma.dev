@@ -59,7 +59,7 @@
 			<div class="flow-node">
 				<span class="node-kicker">LAN Clients</span>
 				<strong>PC & iPhone</strong>
-				<span class="node-meta">DNS → 192.168.1.53 · DoH off</span>
+				<span class="node-meta">Static Host DNS · DoH off</span>
 			</div>
 
 			<span class="flow-arrow" aria-hidden="true">→</span>

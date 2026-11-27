@@ -4,6 +4,7 @@ export interface Project {
 	slug: string;
 	name: string;
 	tagline: string;
+	outcome: string;
 	description: string;
 	category: ProjectCategory;
 	status: 'Deployed' | 'In Progress' | 'Live';
@@ -57,6 +58,10 @@ export const site = {
 	location: 'North Texas, USA',
 	availability: 'Seeking Summer 2027 IT / Cybersecurity Internship',
 	bio: 'Computer Science student (4.0 GPA) and CompTIA Network+ certified technologist with hands-on experience in Fedora Linux server administration, network troubleshooting, and C++ security tooling.',
+	about: [
+		'I am a Computer Science student in North Texas pursuing an Associate of Science at Grayson College (4.0 GPA, graduating May 2027) before transferring to Southeastern Oklahoma State University in Fall 2027 to complete my B.S. in Computer Science.',
+		'Long term, I am working toward a career as a Cybersecurity Analyst focused on blue-team operations, Linux administration, and defensive tooling. Outside of coursework, I study for CompTIA Security+ (SY0-701), write C++ utilities, and run a hardened Fedora Linux homelab to turn networking and security concepts into working systems.'
+	],
 	email: 'aidan.head.tech@gmail.com',
 	discordUserId: '406538571697356801',
 	resumePdfPath: '/resume_wbs.pdf', 
@@ -111,6 +116,7 @@ export const projects: Project[] = [
 		slug: 'sentinel-auth-log-analyzer',
 		name: 'Sentinel (AuthLogAnalyzer)',
 		tagline: 'C++ CLI utility for Linux authentication log inspection and threat detection.',
+		outcome: 'Ingests and validates Linux auth logs safely via modular C++ CLI; failed-login and brute-force detection next.',
 		description:
 			'Command-line security utility written in C++ to analyze Linux authentication logs, surface failed login patterns, and flag suspicious brute-force activity.',
 		category: 'cyber',
@@ -128,13 +134,14 @@ export const projects: Project[] = [
 		slug: 'pihole-homelab',
 		name: 'Containerized DNS Sinkhole (Pi-hole + Podman)',
 		tagline: 'Isolated Pi-hole v6 DNS filtering stack running on Fedora Linux with Podman & SELinux.',
+		outcome: 'Sinkholes ad and tracker domains across personal Windows and iOS devices without altering household router DNS.',
 		description:
 			'Self-hosted Pi-hole v6 DNS sinkhole deployed inside Podman on Fedora Linux with a router-reserved static IP, firewalld allowlisting, SELinux confinement, and restart persistence.',
 		category: 'homelab',
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'SELinux', 'firewalld', 'DNS'],
 		highlights: [
-			'Reserved static LAN IP (192.168.1.53) and isolated container on Podman bridge network (10.88.0.0/16)',
+			'Assigned a router-reserved static LAN IP and isolated the container on a dedicated Podman bridge network',
 			'Applied SELinux :Z volume labeling and minimal firewalld exposure (53/tcp+udp, 8080/tcp)',
 			'Configured Windows and iOS endpoints with single-server DNS and verified sinkholing via nslookup'
 		],
@@ -145,6 +152,7 @@ export const projects: Project[] = [
 		slug: 'fedora-homelab-admin',
 		name: 'Linux Homelab & Server Administration',
 		tagline: 'Self-hosted Fedora Linux server managed over SSH & Tailscale VPN.',
+		outcome: 'Runs persistent systemd services and Python bots with zero public SSH ports exposed.',
 		description:
 			'Dedicated Fedora Linux home server hosting persistent systemd services, Python Discord bots, and containerized network utilities managed exclusively via Linux CLI.',
 		category: 'homelab',
@@ -161,6 +169,7 @@ export const projects: Project[] = [
 		slug: 'czezma-dev',
 		name: 'czezma.dev',
 		tagline: 'Personal portfolio, resume, and homelab showcase deployed on Cloudflare Workers.',
+		outcome: 'Edge-deployed static and SSR site showcasing resume, homelab architecture, and security writeups.',
 		description:
 			'Fast, lightweight personal website built with SvelteKit 3, Svelte 5, and TypeScript, pairing personal style with a clean, recruiter-friendly layout.',
 		category: 'software',
@@ -183,7 +192,7 @@ export const homelab = {
 		'My Fedora Linux homelab is where I practice real-world Linux server administration, container isolation, remote VPN operations, and network security.',
 	hostSpecs: [
 		{ label: 'Host OS', value: 'Fedora Linux' },
-		{ label: 'Static LAN IP', value: '192.168.1.53' },
+		{ label: 'Containers', value: 'Podman (Isolated Bridge)' },
 		{ label: 'Remote Access', value: 'SSH + Tailscale VPN' },
 		{ label: 'Host Security', value: 'SELinux Enforcing · firewalld' }
 	],
@@ -191,11 +200,11 @@ export const homelab = {
 		{
 			name: 'Pi-hole v6 DNS Sinkhole',
 			runtime: 'Podman (--restart unless-stopped)',
-			endpoint: '192.168.1.53:53 (DNS) · :8080 (Web UI)',
+			endpoint: 'LAN DNS :53 (TCP/UDP) · Web UI :8080',
 			security: 'SELinux :Z mount · firewalld allowlist',
 			status: 'Running',
 			summary:
-				'Network-level ad and tracker filtering on Podman bridge 10.88.0.0/16, forwarding clean queries to 1.1.1.1 and 9.9.9.9.'
+				'Network-level ad and tracker filtering on a dedicated Podman bridge network, forwarding clean queries to 1.1.1.1 and 9.9.9.9.'
 		},
 		{
 			name: 'Python Discord Bots & systemd Services',
@@ -253,7 +262,7 @@ export const homelab = {
 			src: '/images/homelab/podman_dns_verification.png',
 			title: 'Podman Container & nslookup Sinkhole Verification',
 			caption:
-				'Verified Pi-hole listening on 192.168.1.53:53 and :8080, resolving google.com normally while sinkholing doubleclick.net to 0.0.0.0.'
+				'Verified Pi-hole listening on ports 53 and 8080, resolving google.com normally while sinkholing doubleclick.net to 0.0.0.0.'
 		},
 		{
 			src: '/images/homelab/pihole_dashboard.png',

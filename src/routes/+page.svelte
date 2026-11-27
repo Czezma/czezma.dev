@@ -74,6 +74,36 @@
 
 <section class="home-section">
 	<div class="container">
+		<div class="about-card card">
+			<div class="about-copy">
+				<span class="eyebrow">About</span>
+				<h2>Background & Direction</h2>
+				<div class="about-paragraphs">
+					{#each site.about as paragraph (paragraph)}
+						<p>{paragraph}</p>
+					{/each}
+				</div>
+			</div>
+			<div class="about-milestones mono">
+				<div class="milestone">
+					<span class="spec-label">Current</span>
+					<span class="spec-val">Grayson College · A.S. CS (4.0 GPA)</span>
+				</div>
+				<div class="milestone">
+					<span class="spec-label">Transfer Plan</span>
+					<span class="spec-val">Southeastern Oklahoma State Univ. (Fall 2027)</span>
+				</div>
+				<div class="milestone">
+					<span class="spec-label">Target Track</span>
+					<span class="spec-val">Summer 2027 Internship → Cybersecurity Analyst</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="home-section">
+	<div class="container">
 		<div class="section-header">
 			<div>
 				<span class="eyebrow">Selected Work</span>
@@ -98,6 +128,7 @@
 
 					<h3>{project.name}</h3>
 					<p class="project-desc">{project.description}</p>
+					<p class="project-outcome">{project.outcome}</p>
 
 					<div class="tag-row">
 						{#each project.stack as tech (tech)}
@@ -396,6 +427,52 @@
 		flex: 1;
 	}
 
+	.project-outcome {
+		font-size: 0.85rem;
+		color: var(--text);
+		padding-left: 0.7rem;
+		border-left: 2px solid var(--gold);
+		line-height: 1.45;
+	}
+
+	.about-card {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+		gap: 1.75rem;
+		align-items: start;
+	}
+
+	.about-copy h2 {
+		font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+		margin-top: 0.35rem;
+	}
+
+	.about-paragraphs {
+		margin-top: 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		color: var(--text-muted);
+		font-size: 0.96rem;
+		line-height: 1.65;
+	}
+
+	.about-milestones {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+
+	.milestone {
+		padding: 0.78rem 0.95rem;
+		border-radius: 10px;
+		background: rgba(7, 7, 11, 0.55);
+		border: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
 	.project-footer {
 		margin-top: 0.35rem;
 		padding-top: 0.9rem;
@@ -610,7 +687,8 @@
 			grid-template-columns: 1fr;
 		}
 
-		.toolkit-grid {
+		.toolkit-grid,
+		.about-card {
 			grid-template-columns: 1fr;
 		}
 	}

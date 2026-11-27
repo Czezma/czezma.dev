@@ -48,7 +48,7 @@ export const writeups: Writeup[] = [
 			{
 				heading: 'Network Setup & Firewalling',
 				paragraphs: [
-					'First, I reserved a static LAN IP (192.168.1.53) via DHCP reservation on my router so endpoints never lose track of the DNS server across reboots.',
+					'First, I reserved a static LAN IP for the Fedora host via DHCP reservation on my router so endpoints never lose track of the DNS server across reboots.',
 					'On the Fedora host, I kept a default-deny posture in firewalld and explicitly exposed only DNS (53/tcp and 53/udp) plus port 8080 for the Pi-hole web UI.'
 				],
 				code: {
@@ -77,7 +77,7 @@ sudo firewall-cmd --reload`
 			{
 				heading: 'Verification & Real-World Gotchas',
 				paragraphs: [
-					'I verified resolution directly with nslookup against 192.168.1.53, confirming normal domains like google.com resolved cleanly while ad and tracker domains like doubleclick.net returned 0.0.0.0.',
+					'I verified resolution directly with nslookup against the Fedora host, confirming normal domains like google.com resolved cleanly while ad and tracker domains like doubleclick.net returned 0.0.0.0.',
 					'Testing on real Windows and iOS clients surfaced three practical lessons that rarely show up in textbook DNS diagrams:'
 				],
 				bullets: [

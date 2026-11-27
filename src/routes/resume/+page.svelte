@@ -13,7 +13,26 @@
 	const resumeProjects = projects.filter((p) => p.showOnResume !== false);
 
 	function printResume() {
-		window.print();
+		if (!site.resumePdfPath) {
+			window.print();
+			return;
+		}
+		const iframe = document.createElement('iframe');
+		iframe.style.position = 'fixed';
+		iframe.style.width = '0';
+		iframe.style.height = '0';
+		iframe.style.border = '0';
+		iframe.src = site.resumePdfPath;
+		iframe.onload = () => {
+			try {
+				iframe.contentWindow?.focus();
+				iframe.contentWindow?.print();
+			} catch {
+				window.open(site.resumePdfPath, '_blank', 'noopener,noreferrer');
+			}
+			setTimeout(() => iframe.remove(), 60_000);
+		};
+		document.body.appendChild(iframe);
 	}
 </script>
 
@@ -48,7 +67,7 @@
 				<a href={site.resumePdfPath} download="Aidan-Head-Resume.pdf" class="btn btn-primary">
 					Download PDF
 				</a>
-				<button type="button" class="btn btn-secondary" onclick={printResume}>Print</button>
+				<button type="button" class="btn btn-secondary" onclick={printResume}>Print PDF</button>
 			{:else}
 				<button type="button" class="btn btn-primary" onclick={printResume}>Print / Save PDF</button>
 			{/if}
