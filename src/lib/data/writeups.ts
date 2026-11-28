@@ -28,6 +28,52 @@ export interface Writeup {
 
 export const writeups: Writeup[] = [
 	{
+		slug: 'fedora-tailscale-firewalld-ssh',
+		title: 'Fixing Dropped SSH Over Tailscale on Fedora (firewalld Zones)',
+		date: '2026',
+		readTime: '3 min read',
+		category: 'networking',
+		summary:
+			'How I tracked down why SSH from an iOS Shortcut over Tailscale was being silently ignored on my Fedora server even though sshd was listening on port 22 and Tailscale was routing fine.',
+		tags: ['Fedora Linux', 'firewalld', 'Tailscale', 'SSH', 'Troubleshooting'],
+		sections: [
+			{
+				heading: 'The Problem',
+				paragraphs: [
+					'I set up an iOS Shortcut to run quick SSH commands against my Fedora home server over Tailscale. Instead of connecting or returning an auth error, every SSH attempt was silently ignored and timed out.',
+					'First I verified the obvious pieces: sshd was active and listening on port 22, and Tailscale itself was up and routing traffic between my phone and the server.'
+				]
+			},
+			{
+				heading: 'Finding the Root Cause in firewalld',
+				paragraphs: [
+					'Because the connection was dropping cleanly with no response from sshd, I checked how firewalld was handling the Tailscale network interface.',
+					"Fedora had assigned the tailscale0 interface to a dedicated tailscale firewall zone rather than the default zone, and SSH wasn't permitted in that zone."
+				],
+				code: {
+					label: 'Inspecting active firewalld zones',
+					content: `sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --zone=tailscale --list-all`
+				}
+			},
+			{
+				heading: 'The Fix',
+				paragraphs: [
+					'I added the SSH service to the tailscale zone for both the live runtime config and the permanent config so it survives reboots. As soon as the rule was applied, SSH from my iOS Shortcut connected right away.'
+				],
+				code: {
+					label: 'Allow SSH in the tailscale firewalld zone',
+					content: `sudo firewall-cmd --zone=tailscale --add-service=ssh
+sudo firewall-cmd --zone=tailscale --add-service=ssh --permanent`
+				},
+				callout: {
+					title: 'Takeaway',
+					body: 'When a daemon is listening and packets are routing, check which firewalld zone owns the specific interface (like tailscale0). Allowing a service in the default zone does not open it on interfaces assigned to a separate zone.'
+				}
+			}
+		]
+	},
+	{
 		slug: 'pihole-podman-fedora-selinux',
 		title: 'Deploying Pi-hole v6 in Podman on Fedora Linux with SELinux & firewalld',
 		date: '2026',
@@ -42,7 +88,7 @@ export const writeups: Writeup[] = [
 				heading: 'The Goal & Constraint',
 				paragraphs: [
 					"I wanted network-level ad and tracker filtering for my own PC and iPhone without changing the router's global DNS settings for everyone else on the home network.",
-					'Running Pi-hole inside Podman on my dedicated Fedora Linux server gave me clean container isolation while letting me practice real Linux security controls, including SELinux in enforcing mode and restrictive firewalld rules.'
+					'Running Pi-hole inside Podman on my Fedora server kept it isolated from the rest of the host while forcing me to configure SELinux and firewalld properly.'
 				]
 			},
 			{
@@ -61,8 +107,8 @@ sudo firewall-cmd --reload`
 			{
 				heading: 'Podman Isolation & SELinux (:Z)',
 				paragraphs: [
-					"Podman places containers on an internal virtual bridge subnet (10.88.0.0/16) behind NAT, and Fedora's SELinux enforces strict filesystem confinement by default. Without relabeling the bind mount, Pi-hole cannot write its config or gravity database.",
-					'Adding :Z to the volume mount scopes the SELinux label strictly to that container, and setting FTLCONF_dns_listeningMode="ALL" allows Pi-hole to answer LAN queries crossing Podman\'s virtual bridge.'
+					"Podman places containers on an internal virtual bridge subnet behind NAT, and Fedora's SELinux blocks unlabeled bind mounts by default. Without relabeling the mount, Pi-hole cannot write its config or gravity database.",
+					'Adding :Z to the volume mount scopes the SELinux label to that container, and setting FTLCONF_dns_listeningMode="ALL" lets Pi-hole answer LAN queries routed across Podman\'s virtual bridge.'
 				],
 				code: {
 					label: 'Podman launch flags (key options)',
@@ -83,7 +129,7 @@ sudo firewall-cmd --reload`
 				bullets: [
 					'Alternate DNS is NOT a passive backup: OS resolvers query primary and secondary servers concurrently, so leaving a public secondary DNS leaks queries around Pi-hole.',
 					'Browser DNS-over-HTTPS (DoH) and Apple iCloud Private Relay / Limit IP Address Tracking tunnel DNS over HTTPS (port 443), bypassing local port 53 filtering unless disabled on the local network.',
-					"Podman's NAT bridge plus SELinux enforcing require intentional firewall, listening-mode, and :Z volume configuration, which makes for solid real-world Linux security practice."
+					"Podman's NAT bridge plus SELinux enforcing require intentional firewall, listening-mode, and :Z volume configuration."
 				],
 				callout: {
 					title: 'Next Up',
@@ -99,39 +145,39 @@ sudo firewall-cmd --reload`
 		readTime: '4 min read',
 		category: 'cybersecurity',
 		summary:
-			'Notes on building Sentinel, a modular C++ command-line utility for reading Linux authentication logs, validating inputs safely, and laying the groundwork for brute-force and IP anomaly detection.',
+			'Notes on building Sentinel, a C++ CLI project combining my school coursework with self-taught cybersecurity concepts to parse .log files for suspicious IP login activity and generate security reports.',
 		tags: ['C++', 'Linux', 'Log Analysis', 'Blue Team', 'Threat Detection'],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		sections: [
 			{
-				heading: 'Why Build a Log Analyzer From Scratch?',
+				heading: 'Why Build a Log Analyzer in C++?',
 				paragraphs: [
-					'Reading authentication logs is one of the fastest ways to spot unauthorized access attempts, credential stuffing, and SSH brute-force scans on Linux systems.',
-					'Instead of only running pre-built SIEM tools, I started building Sentinel in C++ to strengthen my systems programming fundamentals while learning how detection pipelines actually ingest, validate, and correlate raw log entries.'
+					'I wanted a project that connected the C++ I was learning in college with the cybersecurity concepts I was studying outside of class.',
+					'Authentication logs are one of the first places you look for suspicious login attempts or brute-force scans on Linux, so writing a parser from scratch felt like a practical way to learn both.'
 				]
 			},
 			{
 				heading: 'Safe Test Data & Modular Design',
 				paragraphs: [
-					'Sentinel ships with a fabricated sample log (auth_sample.log) modeled on real Linux authentication events so every parser and detection check can be tested reproducibly without exposing real server records.',
-					"So far, I've focused on building a clean foundation before layering detection heuristics on top:"
+					'Sentinel ships with a fabricated sample log (auth_sample.log) modeled on Linux authentication events so every parser and detection check can be tested reproducibly without exposing real server records.',
+					"So far, I've focused on building a clean foundation before layering detection rules on top:"
 				],
 				bullets: [
-					'Interactive command-line menu with strict input validation so malformed user input never puts the CLI into an undefined state',
+					'Interactive command-line menu with input validation so bad input never breaks the CLI loop',
 					'Modular function structure separating menu control, file I/O, and future parsing/detection passes',
-					'Reliable line-by-line authentication log ingestion ready for structured token extraction'
+					'Line-by-line .log file ingestion ready for structured parsing'
 				]
 			},
 			{
-				heading: 'Detection Roadmap',
+				heading: 'What It Needs to Do Next',
 				paragraphs: [
-					'Next milestones focus on turning raw log lines into actionable security summaries:'
+					'The end goal is straightforward: read in a .log file, flag suspicious IP-based login patterns, and print a clean security report:'
 				],
 				bullets: [
-					'Structured entry parsing (timestamp, service, username, source IP, accept/fail status)',
-					'Per-IP failed login counters and sliding-window brute-force threshold detection',
-					'Formatted security report export highlighting top offending IPs and targeted accounts',
-					'Testing against real journalctl / auth log exports from my Fedora Linux homelab'
+					'Parse structured fields (timestamp, service, username, source IP, accept/fail status)',
+					'Track failed login attempts per IP and flag brute-force bursts',
+					'Generate a readable security report summarizing top offending IPs and targeted accounts',
+					'Test against real journalctl / auth log exports from my Fedora server'
 				]
 			}
 		]

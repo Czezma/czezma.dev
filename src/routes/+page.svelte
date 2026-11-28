@@ -18,16 +18,13 @@
 <section class="hero">
 	<div class="container hero-grid">
 		<div class="hero-copy">
-			<div class="status-pill mono">
-				<span class="pulse-dot" aria-hidden="true"></span>
-				<span>{site.availability} · {site.location}</span>
-			</div>
-
 			<h1 class="hero-title">
 				Hi, I'm <span class="gradient-text">{site.name}</span>.
 			</h1>
 
 			<p class="hero-role">{site.role}</p>
+
+			<p class="hero-meta mono">{site.location} | {site.availability}</p>
 
 			<p class="hero-bio">{site.bio}</p>
 
@@ -76,8 +73,7 @@
 	<div class="container">
 		<div class="about-card card">
 			<div class="about-copy">
-				<span class="eyebrow">About</span>
-				<h2>Background & Direction</h2>
+				<h2>About</h2>
 				<div class="about-paragraphs">
 					{#each site.about as paragraph (paragraph)}
 						<p>{paragraph}</p>
@@ -94,7 +90,7 @@
 					<span class="spec-val">Southeastern Oklahoma State Univ. (Fall 2027)</span>
 				</div>
 				<div class="milestone">
-					<span class="spec-label">Target Track</span>
+					<span class="spec-label">Goal</span>
 					<span class="spec-val">Summer 2027 Internship → Cybersecurity Analyst</span>
 				</div>
 			</div>
@@ -105,10 +101,7 @@
 <section class="home-section">
 	<div class="container">
 		<div class="section-header">
-			<div>
-				<span class="eyebrow">Selected Work</span>
-				<h2>Projects & Security Labs</h2>
-			</div>
+			<h2>Projects</h2>
 			<a href="/projects" class="section-link">All projects →</a>
 		</div>
 
@@ -128,7 +121,7 @@
 
 					<h3>{project.name}</h3>
 					<p class="project-desc">{project.description}</p>
-					<p class="project-outcome">{project.outcome}</p>
+					<p class="project-outcome mono">{project.outcome}</p>
 
 					<div class="tag-row">
 						{#each project.stack as tech (tech)}
@@ -158,7 +151,6 @@
 	<div class="container">
 		<div class="homelab-banner card">
 			<div class="homelab-banner-copy">
-				<span class="eyebrow">Infrastructure</span>
 				<h2>Linux Homelab</h2>
 				<p>{homelab.summary}</p>
 				<div class="spec-pills mono">
@@ -180,10 +172,7 @@
 <section class="home-section">
 	<div class="container">
 		<div class="section-header">
-			<div>
-				<span class="eyebrow">Lab Notes</span>
-				<h2>Recent Writeups</h2>
-			</div>
+			<h2>Writeups</h2>
 			<a href="/writeups" class="section-link">All writeups →</a>
 		</div>
 
@@ -206,10 +195,7 @@
 <section class="home-section">
 	<div class="container">
 		<div class="section-header">
-			<div>
-				<span class="eyebrow">Toolkit</span>
-				<h2>Skills & Certifications</h2>
-			</div>
+			<h2>Certifications & Skills</h2>
 			<a href="/resume" class="section-link">Full resume →</a>
 		</div>
 
@@ -276,27 +262,6 @@
 		z-index: 2;
 	}
 
-	.status-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-		padding: 0.36rem 0.85rem;
-		border-radius: 999px;
-		font-size: 0.78rem;
-		color: var(--text-muted);
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid var(--border);
-		margin-bottom: 1.35rem;
-	}
-
-	.pulse-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: #7ee787;
-		box-shadow: 0 0 10px rgba(126, 231, 135, 0.75);
-	}
-
 	.hero-title {
 		font-size: clamp(2.4rem, 5.5vw, 3.85rem);
 		font-weight: 700;
@@ -309,6 +274,12 @@
 		font-size: clamp(1.15rem, 2.2vw, 1.45rem);
 		color: var(--text);
 		font-weight: 500;
+	}
+
+	.hero-meta {
+		margin-top: 0.5rem;
+		font-size: 0.82rem;
+		color: var(--gold);
 	}
 
 	.hero-bio {
@@ -428,11 +399,9 @@
 	}
 
 	.project-outcome {
-		font-size: 0.85rem;
-		color: var(--text);
-		padding-left: 0.7rem;
-		border-left: 2px solid var(--gold);
-		line-height: 1.45;
+		font-size: 0.78rem;
+		color: var(--text-muted);
+		line-height: 1.5;
 	}
 
 	.about-card {
@@ -556,7 +525,7 @@
 
 	.writeups-grid {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1.25rem;
 	}
 

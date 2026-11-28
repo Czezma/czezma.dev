@@ -30,8 +30,8 @@
 		<span class="eyebrow">Portfolio</span>
 		<h1>Projects</h1>
 		<p>
-			Hands-on cybersecurity tools, containerized Linux homelab services, and software I've built to
-			turn concepts into working code.
+			Things I've built to solve my own annoyances or get hands-on practice with what I'm studying
+			for Network+ and Security+.
 		</p>
 
 		<div class="filter-bar" role="tablist" aria-label="Filter projects by category">
@@ -84,7 +84,7 @@
 				</div>
 
 				<p class="description">{project.description}</p>
-				<p class="outcome">{project.outcome}</p>
+				<p class="outcome mono">{project.outcome}</p>
 
 				<ul class="highlights">
 					{#each project.highlights as point (point)}
@@ -184,10 +184,8 @@
 	}
 
 	.outcome {
-		font-size: 0.9rem;
-		color: var(--text);
-		padding-left: 0.75rem;
-		border-left: 2px solid var(--gold);
+		font-size: 0.84rem;
+		color: var(--gold);
 		max-width: 74ch;
 	}
 

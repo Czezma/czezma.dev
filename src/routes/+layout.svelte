@@ -53,7 +53,6 @@
 	<header class="site-header no-print">
 		<div class="container header-inner">
 			<a href="/" class="brand" onclick={() => (menuOpen = false)}>
-				<span class="brand-dot" aria-hidden="true"></span>
 				<span class="brand-name">{site.name}</span>
 				<span class="brand-sep" aria-hidden="true">|</span>
 				<span class="brand-text mono">{site.domain}</span>
@@ -201,14 +200,6 @@
 		color: var(--text-muted);
 		font-size: 0.88rem;
 		font-weight: 500;
-	}
-
-	.brand-dot {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--gradient-accent);
-		box-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
 	}
 
 	.nav-desktop {

@@ -57,14 +57,15 @@ export const site = {
 	role: 'CS Student & Aspiring Cybersecurity Analyst',
 	location: 'North Texas, USA',
 	availability: 'Seeking Summer 2027 IT / Cybersecurity Internship',
-	bio: 'Computer Science student (4.0 GPA) and CompTIA Network+ certified technologist with hands-on experience in Fedora Linux server administration, network troubleshooting, and C++ security tooling.',
+	bio: 'CS student in North Texas (4.0 GPA, CompTIA Network+). I like figuring out how systems work under the hood and all the security measures behind them, mostly through my Fedora home server, Network+/Security+ study, and C++ projects.',
 	about: [
-		'I am a Computer Science student in North Texas pursuing an Associate of Science at Grayson College (4.0 GPA, graduating May 2027) before transferring to Southeastern Oklahoma State University in Fall 2027 to complete my B.S. in Computer Science.',
-		'Long term, I am working toward a career as a Cybersecurity Analyst focused on blue-team operations, Linux administration, and defensive tooling. Outside of coursework, I study for CompTIA Security+ (SY0-701), write C++ utilities, and run a hardened Fedora Linux homelab to turn networking and security concepts into working systems.'
+		"I'm finishing my Associate of Science in Computer Science at Grayson College (4.0 GPA, May 2027), then transferring to Southeastern Oklahoma State University in Fall 2027 for my B.S.",
+		"I got into IT and cybersecurity out of a genuine love for learning how tech works and what it takes to lock it down. While studying for Network+ and Security+, I've especially enjoyed digging into topics like Spanning Tree Protocol (STP), WPA2 vs. WPA3, symmetric and asymmetric encryption, and the math behind RSA.",
+		"At home, I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU to run larger local LLMs. A friend recommended Fedora as a good middle ground between CLI and GUI with faster updates than Ubuntu, and running it daily got me hands-on with SELinux, firewalld, systemd, and Podman. For Summer 2027, I'm looking for an internship where I can put my networking knowledge to work hands-on (or start wherever a team needs me and grow from there)."
 	],
 	email: 'aidan.head.tech@gmail.com',
 	discordUserId: '406538571697356801',
-	resumePdfPath: '/resume_wbs.pdf', 
+	resumePdfPath: '/resume_wbs.pdf',
 	links: {
 		github: 'https://github.com/Czezma',
 		linkedin: 'https://www.linkedin.com/in/aidan-head/',
@@ -80,7 +81,7 @@ export const certifications: Certification[] = [
 		date: 'July 2026',
 		status: 'Earned',
 		badgeUrl: site.links.networkPlusBadge,
-		note: 'Verified networking fundamentals: TCP/IP, routing, DNS/DHCP, subnetting, firewalling, and network troubleshooting.'
+		note: 'Routing, switching (STP), DNS/DHCP, subnetting, wireless security (WPA2/WPA3), and network troubleshooting.'
 	},
 	{
 		name: 'CompTIA Security+',
@@ -88,7 +89,7 @@ export const certifications: Certification[] = [
 		issuer: 'CompTIA',
 		date: 'Expected January 2027',
 		status: 'In Progress',
-		note: 'Preparing for core security operations, threat analysis, system hardening, and incident response.'
+		note: 'Studying cryptography (symmetric, asymmetric, RSA), access controls, threat analysis, and security operations.'
 	}
 ];
 
@@ -99,7 +100,7 @@ export const skills = [
 	},
 	{
 		group: 'Networking',
-		items: ['TCP/IP', 'DNS / Pi-hole', 'DHCP / APIPA', 'Subnetting', 'Network Troubleshooting']
+		items: ['TCP/IP', 'DNS / Pi-hole', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3']
 	},
 	{
 		group: 'Tools & Security',
@@ -115,17 +116,17 @@ export const projects: Project[] = [
 	{
 		slug: 'sentinel-auth-log-analyzer',
 		name: 'Sentinel (AuthLogAnalyzer)',
-		tagline: 'C++ CLI utility for Linux authentication log inspection and threat detection.',
-		outcome: 'Ingests and validates Linux auth logs safely via modular C++ CLI; failed-login and brute-force detection next.',
+		tagline: 'C++ CLI tool for parsing Linux auth logs and spotting suspicious IP activity.',
+		outcome: 'Reads and validates .log files via C++ CLI; IP-based suspicious login parsing and report generation in progress.',
 		description:
-			'Command-line security utility written in C++ to analyze Linux authentication logs, surface failed login patterns, and flag suspicious brute-force activity.',
+			'Built to combine my C++ coursework from school with the cybersecurity concepts I study on my own. The goal is to read in a Linux .log file, parse it for suspicious IP-based login activity, and generate a security report.',
 		category: 'cyber',
 		status: 'In Progress',
 		stack: ['C++', 'Linux Auth Logs', 'CLI', 'Git'],
 		highlights: [
-			'Implemented modular CLI menu interface, strict input validation, and authentication log file handling',
-			'Uses fabricated Linux authentication logs (auth_sample.log) for repeatable detection testing',
-			'Actively building log entry parsing, failed-login tracking, IP correlation, and brute-force alerts'
+			'Implemented the interactive CLI menu, input validation, and .log file reader with modular C++ functions',
+			'Uses a fabricated sample log (auth_sample.log) so detection logic can be tested safely',
+			'Next up: entry parsing, per-IP failed-login tracking, brute-force detection, and security report output'
 		],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		featured: true
@@ -133,16 +134,16 @@ export const projects: Project[] = [
 	{
 		slug: 'pihole-homelab',
 		name: 'Containerized DNS Sinkhole (Pi-hole + Podman)',
-		tagline: 'Isolated Pi-hole v6 DNS filtering stack running on Fedora Linux with Podman & SELinux.',
-		outcome: 'Sinkholes ad and tracker domains across personal Windows and iOS devices without altering household router DNS.',
+		tagline: 'Pi-hole v6 running in Podman on Fedora Linux with SELinux and firewalld.',
+		outcome: 'Blocks ads and trackers on my PC and iPhone without changing the household router DNS.',
 		description:
-			'Self-hosted Pi-hole v6 DNS sinkhole deployed inside Podman on Fedora Linux with a router-reserved static IP, firewalld allowlisting, SELinux confinement, and restart persistence.',
+			"I wanted ad and tracker blocking on my own devices without changing the router's DNS for everyone else in the house, so I put Pi-hole v6 in a Podman container on my Fedora server.",
 		category: 'homelab',
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'SELinux', 'firewalld', 'DNS'],
 		highlights: [
-			'Assigned a router-reserved static LAN IP and isolated the container on a dedicated Podman bridge network',
-			'Applied SELinux :Z volume labeling and minimal firewalld exposure (53/tcp+udp, 8080/tcp)',
+			'Reserved a static LAN IP via DHCP and isolated Pi-hole on a Podman bridge network',
+			'Kept SELinux enforcing with :Z volume labels and opened only ports 53 (TCP/UDP) and 8080 in firewalld',
 			'Configured Windows and iOS endpoints with single-server DNS and verified sinkholing via nslookup'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
@@ -150,35 +151,35 @@ export const projects: Project[] = [
 	},
 	{
 		slug: 'fedora-homelab-admin',
-		name: 'Linux Homelab & Server Administration',
-		tagline: 'Self-hosted Fedora Linux server managed over SSH & Tailscale VPN.',
-		outcome: 'Runs persistent systemd services and Python bots with zero public SSH ports exposed.',
+		name: 'Fedora Home Server & Bots',
+		tagline: 'Repurposed gaming rig running Fedora, local LLMs, systemd bots, and Tailscale.',
+		outcome: 'Hosts persistent systemd services and local LLM workloads with SSH locked down to Tailscale.',
 		description:
-			'Dedicated Fedora Linux home server hosting persistent systemd services, Python Discord bots, and containerized network utilities managed exclusively via Linux CLI.',
+			'An old gaming rig I bought from a friend for a dedicated home server, upgraded with a better GPU to run larger local LLMs. It runs multiple private Discord bots (music playback and conversational group bots) as persistent systemd services, managed over SSH and Tailscale.',
 		category: 'homelab',
 		status: 'Deployed',
-		stack: ['Fedora Linux', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Python'],
+		stack: ['Fedora Linux', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Local LLMs'],
 		highlights: [
-			'Administer persistent systemd services and Python Discord bots with live log monitoring via journalctl',
-			'Manage remote server operations and system configuration securely over SSH and Tailscale VPN',
-			'Maintain host hardening with SELinux enforcing and restrictive firewalld zone rules'
+			'Upgraded the GPU on a repurposed gaming desktop to support higher-parameter local LLMs',
+			'Manages multiple private Discord bots as persistent systemd services with log monitoring via journalctl',
+			'Administered remotely over SSH and Tailscale (including iOS Shortcut triggers) with firewalld zone rules'
 		],
 		featured: true
 	},
 	{
 		slug: 'czezma-dev',
 		name: 'czezma.dev',
-		tagline: 'Personal portfolio, resume, and homelab showcase deployed on Cloudflare Workers.',
-		outcome: 'Edge-deployed static and SSR site showcasing resume, homelab architecture, and security writeups.',
+		tagline: 'Personal site for my resume, projects, and homelab notes on Cloudflare Workers.',
+		outcome: 'Live portfolio built with SvelteKit and deployed to Cloudflare Workers.',
 		description:
-			'Fast, lightweight personal website built with SvelteKit 3, Svelte 5, and TypeScript, pairing personal style with a clean, recruiter-friendly layout.',
+			'Personal site built with SvelteKit and Cloudflare Workers to keep my resume, projects, homelab documentation, and writeups in one place.',
 		category: 'software',
 		status: 'Live',
 		stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'Cloudflare Workers', 'Vite'],
 		highlights: [
-			'Single-file data config (src/lib/data/site.ts) for clean project, homelab, and resume updates',
-			'Print-optimized /resume view alongside filterable projects and interactive homelab breakdown',
-			'Edge-deployed via Wrangler with custom Tails gradient-outline visual aesthetic'
+			'Single-file data config (src/lib/data/site.ts) for quick project, homelab, and resume updates',
+			'Dedicated /resume page with direct PDF download/print alongside filterable projects and writeups',
+			'Deployed via Wrangler on Cloudflare Workers'
 		],
 		repoUrl: 'https://github.com/Czezma/czezma.dev',
 		liveUrl: 'https://czezma.dev',
@@ -189,12 +190,12 @@ export const projects: Project[] = [
 
 export const homelab = {
 	summary:
-		'My Fedora Linux homelab is where I practice real-world Linux server administration, container isolation, remote VPN operations, and network security.',
+		'I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU for larger local LLMs. I picked Fedora for its CLI/GUI balance and faster release cadence compared to Ubuntu, and use it to host Pi-hole, private Discord bots, and networking experiments.',
 	hostSpecs: [
+		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU)' },
 		{ label: 'Host OS', value: 'Fedora Linux' },
-		{ label: 'Containers', value: 'Podman (Isolated Bridge)' },
 		{ label: 'Remote Access', value: 'SSH + Tailscale VPN' },
-		{ label: 'Host Security', value: 'SELinux Enforcing · firewalld' }
+		{ label: 'Security', value: 'SELinux Enforcing · firewalld Zones' }
 	],
 	services: [
 		{
@@ -207,22 +208,22 @@ export const homelab = {
 				'Network-level ad and tracker filtering on a dedicated Podman bridge network, forwarding clean queries to 1.1.1.1 and 9.9.9.9.'
 		},
 		{
-			name: 'Python Discord Bots & systemd Services',
-			runtime: 'Native systemd units',
+			name: 'Private Discord Bots & Local LLMs',
+			runtime: 'Native systemd units + upgraded GPU',
 			endpoint: 'Host background daemons',
 			security: 'CLI-managed · monitored via journalctl',
 			status: 'Running',
 			summary:
-				'Persistent self-hosted Python bots and Linux automation services managed with systemd unit files and inspected via journalctl.'
+				'Multiple private bots (music playback and conversational group bots backed by local LLMs) running persistently under systemd.'
 		},
 		{
-			name: 'Tailscale + SSH Management Plane',
+			name: 'Tailscale + SSH Management',
 			runtime: 'WireGuard Mesh VPN + OpenSSH',
 			endpoint: 'Private Tailnet · zero public ports',
-			security: 'Encrypted mesh tunnel · remote CLI admin',
+			security: 'Dedicated tailscale0 firewalld zone',
 			status: 'Running',
 			summary:
-				'Secure remote administration of the Fedora host and services from anywhere without exposing SSH to the public internet.'
+				'Remote CLI administration and iOS Shortcut SSH triggers routed privately over Tailscale without exposing port 22 to the internet.'
 		},
 		{
 			name: 'Unbound Recursive Resolver',
@@ -235,6 +236,11 @@ export const homelab = {
 		}
 	] satisfies HomelabService[],
 	lessonsLearned: [
+		{
+			title: 'Tailscale SSH blocked by firewalld zone rules',
+			detail:
+				'An iOS Shortcut running SSH over Tailscale was being silently ignored even though sshd was listening on port 22 and Tailscale was routing packets properly. Fedora had placed the tailscale0 interface into its own tailscale firewalld zone, which did not allow SSH until I explicitly added it (runtime and permanent).'
+		},
 		{
 			title: 'Secondary DNS is not a strict fallback',
 			detail:
