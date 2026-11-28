@@ -164,18 +164,18 @@ sudo firewall-cmd --reload`
 				],
 				bullets: [
 					'Interactive command-line menu with input validation so bad input never breaks the CLI loop',
-					'Modular function structure separating menu control, file I/O, and future parsing/detection passes',
-					'Line-by-line .log file ingestion ready for structured parsing'
+					'Modular C++17 architecture separating CLI utilities, file I/O (log_reader with ReadResult status handling), and log parsing (log_parser)',
+					'Structured SSH log entry parsing that extracts timestamps, usernames (handling optional "invalid user" prefixes), FAILED/ACCEPTED status, source IPv4 addresses, and ports into LogEntry records',
+					'Field validation (isValidIPv4 and isValidPort) that cleanly skips malformed or non-authentication lines without crashing'
 				]
 			},
 			{
 				heading: 'What It Needs to Do Next',
 				paragraphs: [
-					'The end goal is straightforward: read in a .log file, flag suspicious IP-based login patterns, and print a clean security report:'
+					'With structured parsing and field validation in place, the next stages focus on threat detection and reporting:'
 				],
 				bullets: [
-					'Parse structured fields (timestamp, service, username, source IP, accept/fail status)',
-					'Track failed login attempts per IP and flag brute-force bursts',
+					'Track failed login attempts per IP and flag potential brute-force bursts',
 					'Generate a readable security report summarizing top offending IPs and targeted accounts',
 					'Test against real journalctl / auth log exports from my Fedora server'
 				]
