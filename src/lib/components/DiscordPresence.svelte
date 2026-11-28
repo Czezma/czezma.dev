@@ -46,6 +46,9 @@
 		spotify: LanyardSpotify | null;
 	}
 
+	// Default Discord Client ID used by PKBeam/AMWin-RP
+	const AMWIN_APP_ID = '1066220978406953012';
+
 	const userId = $derived(site.discordUserId.trim());
 
 	let presence = $state<LanyardData | null>(null);
@@ -60,12 +63,36 @@
 		offline: { label: 'Offline', color: '#6f6880' }
 	};
 
+	function cleanText(value: string | undefined): string {
+		if (!value) return '';
+		// AMWin-RP pads 1-character titles/artists with NUL bytes for Discord RPC
+		return value.replace(/\0/g, '').trim();
+	}
+
+	function isAppleMusicActivity(activity: LanyardActivity): boolean {
+		if (activity.application_id === AMWIN_APP_ID) return true;
+		const lower = activity.name.toLowerCase();
+		return lower.includes('apple music') || lower.includes('amwin');
+	}
+
+	function isPaused(activity: LanyardActivity): boolean {
+		const smallImg = activity.assets?.small_image?.toLowerCase() ?? '';
+		const smallTxt = activity.assets?.small_text?.toLowerCase() ?? '';
+		return smallImg.includes('pause') || smallTxt.includes('pause');
+	}
+
 	const customStatus = $derived(
 		presence?.activities.find((a) => a.type === 4) ?? null
 	);
 
+	const appleMusicActivity = $derived(
+		presence?.activities.find((a) => a.type !== 4 && isAppleMusicActivity(a)) ?? null
+	);
+
 	const mainActivity = $derived(
-		presence?.activities.find((a) => a.type !== 4 && a.name !== 'Spotify') ?? null
+		presence?.activities.find(
+			(a) => a.type !== 4 && a.name !== 'Spotify' && !isAppleMusicActivity(a)
+		) ?? null
 	);
 
 	const avatarUrl = $derived.by(() => {
@@ -80,6 +107,9 @@
 
 	function resolveAssetUrl(appId: string | undefined, image: string | undefined): string | null {
 		if (!image) return null;
+		if (image.startsWith('https://') || image.startsWith('http://')) {
+			return image;
+		}
 		if (image.startsWith('mp:external/')) {
 			const httpsIdx = image.indexOf('/https/');
 			if (httpsIdx !== -1) return `https://${image.slice(httpsIdx + 7)}`;
@@ -96,20 +126,37 @@
 		return null;
 	}
 
-	function formatElapsed(startMs: number | undefined, currentMs: number): string | null {
-		if (!startMs) return null;
-		const diffSec = Math.max(0, Math.floor((currentMs - startMs) / 1000));
-		const hrs = Math.floor(diffSec / 3600);
-		const mins = Math.floor((diffSec % 3600) / 60);
-		const secs = diffSec % 60;
+	function formatClock(totalSeconds: number): string {
+		const clamped = Math.max(0, Math.floor(totalSeconds));
+		const hrs = Math.floor(clamped / 3600);
+		const mins = Math.floor((clamped % 3600) / 60);
+		const secs = clamped % 60;
 		const pad = (n: number) => String(n).padStart(2, '0');
-		return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)} elapsed` : `${pad(mins)}:${pad(secs)} elapsed`;
+		return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
 	}
 
-	function spotifyProgress(sp: LanyardSpotify, currentMs: number): number {
-		const total = sp.timestamps.end - sp.timestamps.start;
-		if (total <= 0) return 0;
-		return Math.min(100, Math.max(0, ((currentMs - sp.timestamps.start) / total) * 100));
+	function formatElapsed(startMs: number | undefined, currentMs: number): string | null {
+		if (!startMs) return null;
+		return `${formatClock((currentMs - startMs) / 1000)} elapsed`;
+	}
+
+	function trackProgress(startMs: number | undefined, endMs: number | undefined, currentMs: number): number {
+		if (!startMs || !endMs || endMs <= startMs) return 0;
+		return Math.min(100, Math.max(0, ((currentMs - startMs) / (endMs - startMs)) * 100));
+	}
+
+	function formatTrackTimestamps(
+		startMs: number | undefined,
+		endMs: number | undefined,
+		currentMs: number
+	): { current: string; total: string } | null {
+		if (!startMs || !endMs || endMs <= startMs) return null;
+		const totalSec = (endMs - startMs) / 1000;
+		const elapsedSec = Math.min(totalSec, Math.max(0, (currentMs - startMs) / 1000));
+		return {
+			current: formatClock(elapsedSec),
+			total: formatClock(totalSec)
+		};
 	}
 
 	onMount(() => {
@@ -220,6 +267,19 @@
 			mainActivity?.application_id,
 			mainActivity?.assets?.large_image
 		)}
+		{@const amImg = resolveAssetUrl(
+			appleMusicActivity?.application_id,
+			appleMusicActivity?.assets?.large_image
+		)}
+		{@const amPaused = appleMusicActivity ? isPaused(appleMusicActivity) : false}
+		{@const amSong = cleanText(appleMusicActivity?.details) || appleMusicActivity?.name || ''}
+		{@const amArtist = cleanText(appleMusicActivity?.state)}
+		{@const amAlbum = cleanText(appleMusicActivity?.assets?.large_text)}
+		{@const amTimes = formatTrackTimestamps(
+			appleMusicActivity?.timestamps?.start,
+			appleMusicActivity?.timestamps?.end,
+			now
+		)}
 		<div class="presence-grid">
 			<!-- Left: Identity + status -->
 			<div class="presence-user">
@@ -253,8 +313,89 @@
 				</div>
 			</div>
 
-			<!-- Right: Activity or Spotify -->
-			<div class="presence-activity">
+			<!-- Right: Apple Music (AMWin-RP), Spotify, and/or Active App -->
+			<div class="presence-activities">
+				{#if appleMusicActivity}
+					<div class="activity-row">
+						{#if amImg}
+							<img
+								src={amImg}
+								alt={amAlbum || amSong}
+								class="activity-thumb"
+								width="46"
+								height="46"
+								onerror={(e) => {
+									(e.currentTarget as HTMLImageElement).style.display = 'none';
+								}}
+							/>
+						{/if}
+						<div class="activity-meta">
+							<div class="activity-title">
+								<span class="mono activity-badge apple-badge">
+									{amPaused ? 'PAUSED' : 'APPLE MUSIC'}
+								</span>
+								<strong>{amSong}</strong>
+							</div>
+							{#if amArtist}
+								<p class="activity-line">
+									{amArtist}{#if amAlbum && amAlbum !== amSong} · {amAlbum}{/if}
+								</p>
+							{:else if amAlbum && amAlbum !== amSong}
+								<p class="activity-line">{amAlbum}</p>
+							{/if}
+							{#if !amPaused && amTimes}
+								<div class="progress-row">
+									<div class="progress-track" aria-hidden="true">
+										<div
+											class="progress-fill apple-fill"
+											style="width: {trackProgress(
+												appleMusicActivity.timestamps?.start,
+												appleMusicActivity.timestamps?.end,
+												now
+											)}%"
+										></div>
+									</div>
+									<span class="mono progress-time">{amTimes.current} / {amTimes.total}</span>
+								</div>
+							{:else if !amPaused && appleMusicActivity.timestamps?.start}
+								<span class="mono activity-time">
+									{formatElapsed(appleMusicActivity.timestamps.start, now)}
+								</span>
+							{/if}
+						</div>
+					</div>
+				{:else if presence.listening_to_spotify && presence.spotify}
+					{@const sp = presence.spotify}
+					{@const spTimes = formatTrackTimestamps(sp.timestamps.start, sp.timestamps.end, now)}
+					<div class="activity-row">
+						<img
+							src={sp.album_art_url}
+							alt={sp.album}
+							class="activity-thumb"
+							width="46"
+							height="46"
+						/>
+						<div class="activity-meta">
+							<div class="activity-title">
+								<span class="mono activity-badge spotify-badge">SPOTIFY</span>
+								<strong>{sp.song}</strong>
+							</div>
+							<p class="activity-line">by {sp.artist}</p>
+							<div class="progress-row">
+								<div class="progress-track" aria-hidden="true">
+									<div
+										class="progress-fill"
+										style="width: {trackProgress(sp.timestamps.start, sp.timestamps.end, now)}%"
+									></div>
+								</div>
+								{#if spTimes}
+									<span class="mono progress-time">{spTimes.current} / {spTimes.total}</span>
+								{/if}
+							</div>
+						</div>
+					</div>
+				{/if}
+
 				{#if mainActivity}
 					<div class="activity-row">
 						{#if activityImg}
@@ -264,6 +405,9 @@
 								class="activity-thumb"
 								width="46"
 								height="46"
+								onerror={(e) => {
+									(e.currentTarget as HTMLImageElement).style.display = 'none';
+								}}
 							/>
 						{/if}
 						<div class="activity-meta">
@@ -284,32 +428,13 @@
 							{/if}
 						</div>
 					</div>
-				{:else if presence.listening_to_spotify && presence.spotify}
-					{@const sp = presence.spotify}
-					<div class="activity-row">
-						<img
-							src={sp.album_art_url}
-							alt={sp.album}
-							class="activity-thumb"
-							width="46"
-							height="46"
-						/>
-						<div class="activity-meta">
-							<div class="activity-title">
-								<span class="mono activity-badge spotify-badge">SPOTIFY</span>
-								<strong>{sp.song}</strong>
-							</div>
-							<p class="activity-line">by {sp.artist}</p>
-							<div class="progress-track" aria-hidden="true">
-								<div class="progress-fill" style="width: {spotifyProgress(sp, now)}%"></div>
-							</div>
-						</div>
-					</div>
-				{:else}
+				{/if}
+
+				{#if !appleMusicActivity && !(presence.listening_to_spotify && presence.spotify) && !mainActivity}
 					<div class="idle-note mono">
 						{presence.discord_status === 'offline'
 							? 'Currently away from keyboard.'
-							: 'No active app or game right now.'}
+							: 'No active app or music right now.'}
 					</div>
 				{/if}
 			</div>
@@ -473,19 +598,22 @@
 		color: var(--text-muted);
 	}
 
-	.presence-activity {
-		flex: 1 1 280px;
+	.presence-activities {
+		flex: 1 1 320px;
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		justify-content: flex-end;
+		gap: 1rem 1.5rem;
 	}
 
 	.activity-row {
 		display: flex;
 		align-items: center;
 		gap: 0.8rem;
-		max-width: 460px;
-		width: 100%;
-		justify-content: flex-end;
+		max-width: 420px;
+		min-width: 240px;
+		flex: 0 1 auto;
 	}
 
 	.activity-thumb {
@@ -525,6 +653,12 @@
 		flex-shrink: 0;
 	}
 
+	.apple-badge {
+		color: #fb5c74;
+		background: rgba(250, 45, 72, 0.13);
+		border-color: rgba(250, 45, 72, 0.32);
+	}
+
 	.spotify-badge {
 		color: #1ed760;
 		background: rgba(30, 215, 96, 0.12);
@@ -550,10 +684,17 @@
 		color: var(--text-dim);
 	}
 
-	.progress-track {
+	.progress-row {
 		margin-top: 0.35rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.progress-track {
 		height: 3px;
-		width: 100%;
+		flex: 1;
+		min-width: 90px;
 		border-radius: 999px;
 		background: rgba(255, 255, 255, 0.08);
 		overflow: hidden;
@@ -565,17 +706,23 @@
 		transition: width 1s linear;
 	}
 
+	.apple-fill {
+		background: linear-gradient(90deg, #fa2d48, var(--gold));
+	}
+
+	.progress-time {
+		font-size: 0.68rem;
+		color: var(--text-dim);
+		white-space: nowrap;
+	}
+
 	.idle-note {
 		font-size: 0.78rem;
 		color: var(--text-dim);
 	}
 
 	@media (max-width: 720px) {
-		.presence-activity {
-			justify-content: flex-start;
-		}
-
-		.activity-row {
+		.presence-activities {
 			justify-content: flex-start;
 		}
 	}
