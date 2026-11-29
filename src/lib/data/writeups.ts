@@ -94,8 +94,8 @@ sudo firewall-cmd --zone=tailscale --add-service=ssh --permanent`
 			{
 				heading: 'Network Setup & Firewalling',
 				paragraphs: [
-					'First, I reserved a static LAN IP for the Fedora host via DHCP reservation on my router so endpoints never lose track of the DNS server across reboots.',
-					'On the Fedora host, I kept a default-deny posture in firewalld and explicitly exposed only DNS (53/tcp and 53/udp) plus port 8080 for the Pi-hole web UI.'
+					'First, I set a static LAN IP for the Fedora server using a DHCP reservation on my router so my devices always know where to send DNS queries.',
+					'On Fedora, I kept firewalld locked down and only opened DNS (53/tcp and 53/udp) plus port 8080 for the Pi-hole web UI.'
 				],
 				code: {
 					label: 'firewalld allowlist',
@@ -140,13 +140,13 @@ sudo firewall-cmd --reload`
 	},
 	{
 		slug: 'sentinel-cpp-auth-log-analyzer',
-		title: 'Building Sentinel: Designing a C++ Linux Authentication Log Analyzer',
+		title: 'Building Sentinel: A C++ Linux Authentication Log Analyzer',
 		date: '2026',
 		readTime: '4 min read',
 		category: 'cybersecurity',
 		summary:
-			'Notes on building Sentinel, a C++ CLI project combining my school coursework with self-taught cybersecurity concepts to parse .log files for suspicious IP login activity and generate security reports.',
-		tags: ['C++', 'Linux', 'Log Analysis', 'Blue Team', 'Threat Detection'],
+			'Notes on building Sentinel, a C++17 CLI program combining my college coursework with cybersecurity concepts to parse SSH auth logs, catch suspicious IP activity, and export summary reports.',
+		tags: ['C++17', 'Linux', 'Log Analysis', 'SSH', 'Networking'],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		sections: [
 			{
@@ -157,27 +157,28 @@ sudo firewall-cmd --reload`
 				]
 			},
 			{
-				heading: 'Safe Test Data & Modular Design',
+				heading: 'How It Works',
 				paragraphs: [
-					'Sentinel ships with a fabricated sample log (auth_sample.log) modeled on Linux authentication events so every parser and detection check can be tested reproducibly without exposing real server records.',
-					"So far, I've focused on building a clean foundation before layering detection rules on top:"
+					'Sentinel includes a fake sample log (auth_sample.log) based on Linux sshd logs so I can test parsing and detection without using real server logs.',
+					"Instead of cramming everything into main.cpp, I split the program into separate C++17 modules so each part has one job:"
 				],
 				bullets: [
-					'Interactive command-line menu with input validation so bad input never breaks the CLI loop',
-					'Modular C++17 pipeline separating CLI utilities, file I/O (log_reader with ReadResult status handling), log parsing (log_parser), and threat analysis (log_analyzer)',
-					'Structured SSH log entry parsing that extracts timestamps, usernames (handling optional "invalid user" prefixes), FAILED/ACCEPTED status, source IPv4 addresses, and ports into LogEntry records',
-					'Field validation (isValidIPv4 and isValidPort) that cleanly skips malformed or non-authentication lines without crashing',
-					'Per-IP failed/accepted tracking and suspicious activity detection using std::unordered_map and std::set to flag brute-force and username enumeration/spraying bursts with configurable thresholds'
+					'Interactive CLI menu with input validation so bad input never breaks the loop',
+					'log_reader handles opening and reading .log files line by line, returning a ReadResult status instead of crashing on missing or empty files',
+					'log_parser pulls out timestamps, usernames (including optional "invalid user" entries), FAILED/ACCEPTED status, IPv4 addresses, and ports into LogEntry structs',
+					'isValidIPv4 and isValidPort check the extracted IP octets and port range (1–65535) so malformed or unrelated lines get skipped cleanly',
+					'log_analyzer groups attempts per IP using std::unordered_map and std::set to flag brute-force attempts and IPs trying multiple usernames based on custom thresholds',
+					'report_generator formats summary counts and flagged-IP alerts to any std::ostream, so one function handles both terminal display and exporting to a .txt file'
 				]
 			},
 			{
-				heading: 'What It Needs to Do Next',
+				heading: 'Future Ideas',
 				paragraphs: [
-					'With parsing, validation, and suspicious activity detection working end-to-end in the CLI, the final stages focus on reporting and real-world validation:'
+					'Version 1 is complete with file reading, parsing, validation, detection, and report export all working together. A few things I might add later:'
 				],
 				bullets: [
-					'Export formatted security reports summarizing offending IPs, alert types, and targeted accounts',
-					'Test against real journalctl / auth log exports from my Fedora server'
+					'Test against real journalctl / auth log exports from my Fedora server',
+					'Add time-window checks (for example, flagging repeated failures within a 60-second window instead of across the whole file)'
 				]
 			}
 		]

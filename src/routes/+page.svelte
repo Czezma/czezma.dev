@@ -112,7 +112,7 @@
 						<span class="tag tag-accent">{project.category}</span>
 						<span
 							class="tag"
-							class:tag-status={project.status === 'Deployed' || project.status === 'Live'}
+							class:tag-status={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
 							class:tag-wip={project.status === 'In Progress'}
 						>
 							{project.status}

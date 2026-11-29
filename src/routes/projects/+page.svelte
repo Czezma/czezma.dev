@@ -7,9 +7,8 @@
 
 	const filters: { id: Filter; label: string }[] = [
 		{ id: 'all', label: 'All' },
-		{ id: 'cyber', label: 'Cybersecurity' },
-		{ id: 'homelab', label: 'Linux & Homelab' },
-		{ id: 'software', label: 'Software' }
+		{ id: 'cyber', label: 'Software & Cyber' },
+		{ id: 'homelab', label: 'Linux & Homelab' }
 	];
 
 	const filteredProjects = $derived(
@@ -61,7 +60,7 @@
 							<span class="tag tag-accent">{project.category}</span>
 							<span
 								class="tag"
-								class:tag-status={project.status === 'Deployed' || project.status === 'Live'}
+								class:tag-status={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
 								class:tag-wip={project.status === 'In Progress'}
 							>
 								{project.status}

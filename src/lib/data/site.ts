@@ -1,4 +1,4 @@
-export type ProjectCategory = 'cyber' | 'homelab' | 'software';
+export type ProjectCategory = 'cyber' | 'homelab';
 
 export interface Project {
 	slug: string;
@@ -7,7 +7,7 @@ export interface Project {
 	outcome: string;
 	description: string;
 	category: ProjectCategory;
-	status: 'Deployed' | 'In Progress' | 'Live';
+	status: 'Deployed' | 'In Progress' | 'Live' | 'Complete';
 	stack: string[];
 	highlights: string[];
 	repoUrl?: string;
@@ -116,24 +116,24 @@ export const projects: Project[] = [
 	{
 		slug: 'sentinel-auth-log-analyzer',
 		name: 'Sentinel (AuthLogAnalyzer)',
-		tagline: 'C++ CLI tool for parsing Linux auth logs and spotting suspicious IP activity.',
-		outcome: 'Parses SSH auth logs and flags brute-force and username enumeration/spraying per IP with configurable thresholds; report export in progress.',
+		tagline: 'C++ CLI tool that parses Linux SSH logs, flags suspicious IPs, and exports reports.',
+		outcome: 'Parses SSH auth logs, flags brute-force and multi-username attempts per IP with custom thresholds, and exports reports to text files.',
 		description:
-			'Built to combine my C++ coursework from school with the cybersecurity concepts I study on my own. The goal is to read in a Linux .log file, parse it for suspicious IP-based login activity, and generate a security report.',
+			'Built to combine my C++ coursework from school with the cybersecurity concepts I study on my own. It reads a Linux auth .log file, pulls out login attempts, flags suspicious IPs, and outputs a summary report to the terminal or a .txt file.',
 		category: 'cyber',
-		status: 'In Progress',
-		stack: ['C++', 'Linux Auth Logs', 'CLI', 'Git'],
+		status: 'Complete',
+		stack: ['C++17', 'Linux Auth Logs', 'CLI', 'Git'],
 		highlights: [
-			'Modular C++17 CLI pipeline separating file I/O (log_reader), SSH log parsing with IPv4/port validation (log_parser), and detection (log_analyzer)',
-			'Tracks failed/accepted attempts and unique targeted usernames per IP (unordered_map + set) to flag brute-force and username enumeration/spraying',
-			'Supports configurable detection thresholds with validated input; next up: security report file export and testing against real Fedora logs'
+			'Split into separate C++17 modules: log_reader, log_parser, log_analyzer, report_generator, and utilities',
+			'Validates IPv4 octets and TCP ports (1–65535), then tracks per-IP logins with unordered_map and set to catch brute-force and multi-username attempts',
+			'Uses configurable thresholds and writes formatted reports to any std::ostream (terminal output or exported .txt file)'
 		],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		featured: true
 	},
 	{
 		slug: 'pihole-homelab',
-		name: 'Containerized DNS Sinkhole (Pi-hole + Podman)',
+		name: 'Pi-hole DNS Blocking (Podman + Fedora)',
 		tagline: 'Pi-hole v6 running in Podman on Fedora Linux with SELinux and firewalld.',
 		outcome: 'Blocks ads and trackers on my PC and iPhone without changing the household router DNS.',
 		description:
@@ -142,9 +142,9 @@ export const projects: Project[] = [
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'SELinux', 'firewalld', 'DNS'],
 		highlights: [
-			'Reserved a static LAN IP via DHCP and isolated Pi-hole on a Podman bridge network',
+			'Set a static LAN IP via DHCP reservation and ran Pi-hole on a Podman bridge network',
 			'Kept SELinux enforcing with :Z volume labels and opened only ports 53 (TCP/UDP) and 8080 in firewalld',
-			'Configured Windows and iOS endpoints with single-server DNS and verified sinkholing via nslookup'
+			'Pointed my Windows PC and iPhone to the Fedora server for DNS and tested ad blocking with nslookup'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
 		featured: true
@@ -152,39 +152,19 @@ export const projects: Project[] = [
 	{
 		slug: 'fedora-homelab-admin',
 		name: 'Fedora Home Server & Bots',
-		tagline: 'Repurposed gaming rig running Fedora, local LLMs, systemd bots, and Tailscale.',
-		outcome: 'Hosts persistent systemd services and local LLM workloads with SSH locked down to Tailscale.',
+		tagline: 'Repurposed gaming PC running Fedora, local LLMs, systemd bots, and Tailscale.',
+		outcome: 'Runs my Discord bots and local LLMs in the background, with SSH only reachable over Tailscale.',
 		description:
-			'An old gaming rig I bought from a friend for a dedicated home server, upgraded with a better GPU to run larger local LLMs. It runs multiple private Discord bots (music playback and conversational group bots) as persistent systemd services, managed over SSH and Tailscale.',
+			'An old gaming PC I bought from a friend to use as a home server, upgraded with a better GPU to run larger local LLMs. It runs a few private Discord bots (music and group chat bots) as systemd services, managed over SSH and Tailscale.',
 		category: 'homelab',
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Local LLMs'],
 		highlights: [
-			'Upgraded the GPU on a repurposed gaming desktop to support higher-parameter local LLMs',
-			'Manages multiple private Discord bots as persistent systemd services with log monitoring via journalctl',
-			'Administered remotely over SSH and Tailscale (including iOS Shortcut triggers) with firewalld zone rules'
+			'Upgraded the GPU on an old gaming PC so it could handle bigger local LLMs',
+			'Runs private Discord bots as persistent systemd services and checks logs with journalctl',
+			'Managed remotely over SSH and Tailscale (including iOS Shortcuts) with firewalld zone rules'
 		],
 		featured: true
-	},
-	{
-		slug: 'czezma-dev',
-		name: 'czezma.dev',
-		tagline: 'Personal site for my resume, projects, and homelab notes on Cloudflare Workers.',
-		outcome: 'Live portfolio built with SvelteKit and deployed to Cloudflare Workers.',
-		description:
-			'Personal site built with SvelteKit and Cloudflare Workers to keep my resume, projects, homelab documentation, and writeups in one place.',
-		category: 'software',
-		status: 'Live',
-		stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'Cloudflare Workers', 'Vite'],
-		highlights: [
-			'Single-file data config (src/lib/data/site.ts) for quick project, homelab, and resume updates',
-			'Dedicated /resume page with direct PDF download/print alongside filterable projects and writeups',
-			'Deployed via Wrangler on Cloudflare Workers'
-		],
-		repoUrl: 'https://github.com/Czezma/czezma.dev',
-		liveUrl: 'https://czezma.dev',
-		featured: false,
-		showOnResume: false
 	}
 ];
 
@@ -199,40 +179,40 @@ export const homelab = {
 	],
 	services: [
 		{
-			name: 'Pi-hole v6 DNS Sinkhole',
+			name: 'Pi-hole v6 Ad & Tracker Blocking',
 			runtime: 'Podman (--restart unless-stopped)',
 			endpoint: 'LAN DNS :53 (TCP/UDP) · Web UI :8080',
 			security: 'SELinux :Z mount · firewalld allowlist',
 			status: 'Running',
 			summary:
-				'Network-level ad and tracker filtering on a dedicated Podman bridge network, forwarding clean queries to 1.1.1.1 and 9.9.9.9.'
+				'Blocks ad and tracker domains inside a Podman container and forwards normal DNS queries to 1.1.1.1 and 9.9.9.9.'
 		},
 		{
 			name: 'Private Discord Bots & Local LLMs',
 			runtime: 'Native systemd units + upgraded GPU',
-			endpoint: 'Host background daemons',
-			security: 'CLI-managed · monitored via journalctl',
+			endpoint: 'Background services on host',
+			security: 'CLI-managed · checked via journalctl',
 			status: 'Running',
 			summary:
-				'Multiple private bots (music playback and conversational group bots backed by local LLMs) running persistently under systemd.'
+				'A few private Discord bots (music and group chat bots backed by local LLMs) kept running in the background with systemd.'
 		},
 		{
 			name: 'Tailscale + SSH Management',
-			runtime: 'WireGuard Mesh VPN + OpenSSH',
-			endpoint: 'Private Tailnet · zero public ports',
+			runtime: 'WireGuard VPN + OpenSSH',
+			endpoint: 'Private Tailnet · no public ports',
 			security: 'Dedicated tailscale0 firewalld zone',
 			status: 'Running',
 			summary:
-				'Remote CLI administration and iOS Shortcut SSH triggers routed privately over Tailscale without exposing port 22 to the internet.'
+				'Remote SSH access and iOS Shortcut triggers over Tailscale so port 22 never has to be exposed to the internet.'
 		},
 		{
-			name: 'Unbound Recursive Resolver',
+			name: 'Unbound Recursive DNS',
 			runtime: 'Podman / Host Service',
 			endpoint: 'Local upstream for Pi-hole',
-			security: 'DNSSEC validation · direct root resolution',
+			security: 'DNSSEC · direct root lookups',
 			status: 'Planned',
 			summary:
-				'Pair Pi-hole with Unbound for full local recursive DNS resolution without relying on third-party upstream resolvers.'
+				'Pair Pi-hole with Unbound so the server resolves DNS directly instead of forwarding to third-party resolvers.'
 		}
 	] satisfies HomelabService[],
 	lessonsLearned: [
@@ -242,39 +222,39 @@ export const homelab = {
 				'An iOS Shortcut running SSH over Tailscale was being silently ignored even though sshd was listening on port 22 and Tailscale was routing packets properly. Fedora had placed the tailscale0 interface into its own tailscale firewalld zone, which did not allow SSH until I explicitly added it (runtime and permanent).'
 		},
 		{
-			title: 'Secondary DNS is not a strict fallback',
+			title: 'Secondary DNS is not a backup',
 			detail:
-				'Client OS resolvers query primary and secondary DNS servers concurrently, so leaving a public secondary DNS configured lets traffic bypass Pi-hole.'
+				'Windows and iOS query primary and secondary DNS servers at the same time, so leaving a public secondary DNS configured lets traffic bypass Pi-hole.'
 		},
 		{
-			title: 'Podman NAT & SELinux confinement',
+			title: 'Podman NAT & SELinux volume labels',
 			detail:
-				'Podman isolates containers on a private bridge subnet and SELinux blocks unlabeled bind mounts by default, requiring :Z volume labels and explicit cross-subnet DNS listening.'
+				'Podman puts containers on a private bridge network and SELinux blocks unlabeled host mounts by default, so Pi-hole needed :Z volume labels and listening mode set to ALL.'
 		},
 		{
-			title: 'Encrypted client DNS bypasses',
+			title: 'Encrypted DNS bypassing Pi-hole',
 			detail:
-				'Browser DNS-over-HTTPS (DoH) and Apple iCloud Private Relay / Limit IP Address Tracking tunnel DNS over port 443 and must be disabled on local networks so Pi-hole filters all queries.'
+				'Browser DNS-over-HTTPS (DoH) and Apple iCloud Private Relay / Limit IP Address Tracking send DNS over port 443 and have to be turned off on the local network so Pi-hole actually sees the queries.'
 		}
 	],
 	roadmap: [
-		'Pair Pi-hole with Unbound for full local recursive DNS with DNSSEC',
-		'Route mobile device DNS queries through Pi-hole remotely over Tailscale',
-		'Automate scheduled backups for Pi-hole blocklists and server configs',
-		'Feed real Linux auth logs from the Fedora host into Sentinel (AuthLogAnalyzer)'
+		'Pair Pi-hole with Unbound for local recursive DNS with DNSSEC',
+		'Route phone DNS through Pi-hole over Tailscale when away from home',
+		'Set up automatic backups for Pi-hole configs and server settings',
+		'Test Sentinel (AuthLogAnalyzer) against real Linux auth logs from my Fedora server'
 	],
 	screenshots: [
 		{
 			src: '/images/homelab/podman_dns_verification.png',
-			title: 'Podman Container & nslookup Sinkhole Verification',
+			title: 'Podman Container & nslookup Verification',
 			caption:
-				'Verified Pi-hole listening on ports 53 and 8080, resolving google.com normally while sinkholing doubleclick.net to 0.0.0.0.'
+				'Checked that Pi-hole was listening on ports 53 and 8080, resolving google.com normally while blocking doubleclick.net to 0.0.0.0.'
 		},
 		{
 			src: '/images/homelab/pihole_dashboard.png',
-			title: 'Pi-hole v6 Network Overview (Active Clients)',
+			title: 'Pi-hole v6 Dashboard (Active Clients)',
 			caption:
-				'Confirmed only my manually configured Windows PC and iPhone endpoints route DNS through the Podman container without affecting household router defaults.'
+				'Confirmed only my Windows PC and iPhone were routing DNS through Pi-hole without touching the rest of the household network.'
 		}
 	]
 };
@@ -309,7 +289,6 @@ export const experience: ExperienceEntry[] = [
 ];
 
 export const troubleshootingHighlights = [
-	'Diagnosed and resolved Windows DHCP/APIPA and Wi-Fi connectivity issues using ipconfig, subnet verification, and link/signal analysis.',
-	'Troubleshot wired and wireless network issues by evaluating Wi-Fi extender signal strength, Ethernet links, and endpoint IP configurations.',
+	'Troubleshot wired and wireless network issues (Windows DHCP/APIPA, Wi-Fi extenders, and packet loss/jitter) using ipconfig, subnet checks, and bypassing the router to isolate ISP vs. local equipment issues.',
 	'Performed desktop hardware upgrades and component replacements (GPUs, RAM, NVMe SSDs, case fans) and assisted with physical Ethernet and PoE network equipment installation.'
 ];

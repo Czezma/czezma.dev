@@ -47,7 +47,7 @@
 <section class="page-hero">
 	<div class="container resume-header">
 		<div>
-			<span class="eyebrow">Curriculum Vitae</span>
+			<span class="eyebrow">Resume</span>
 			<h1>{site.name}</h1>
 			<p class="resume-sub">
 				{site.role} · {site.location}
@@ -82,8 +82,9 @@
 		<p class="summary-text">
 			Computer Science student with a 4.0 GPA, CompTIA Network+ certification, and hands-on
 			experience in Linux server administration, network troubleshooting, and C++ development.
-			Seeking a Summer 2027 IT or cybersecurity internship to apply technical troubleshooting and
-			customer support skills.
+			Seeking a Summer 2027 IT internship where I can put my networking, Linux, and C++ skills to
+			work with a real IT team, keep growing technically, and become a reliable asset to the
+			company.
 		</p>
 	</section>
 
@@ -146,28 +147,6 @@
 		</div>
 	</section>
 
-	<!-- Professional Experience -->
-	<section class="resume-section">
-		<h2 class="resume-h2 mono">Professional Experience</h2>
-		<div class="entry-stack">
-			{#each experience as exp (exp.role)}
-				<div class="card entry-card">
-					<div class="entry-top">
-						<div>
-							<h3>{exp.organization} | {exp.role}</h3>
-						</div>
-						<span class="mono entry-period">{exp.period}</span>
-					</div>
-					<ul class="bullet-list">
-						{#each exp.bullets as bullet (bullet)}
-							<li>{bullet}</li>
-						{/each}
-					</ul>
-				</div>
-			{/each}
-		</div>
-	</section>
-
 	<!-- Technical Projects -->
 	<section class="resume-section">
 		<h2 class="resume-h2 mono">Technical Projects</h2>
@@ -206,6 +185,28 @@
 					{/each}
 				</ul>
 			</div>
+		</div>
+	</section>
+
+	<!-- Professional Experience -->
+	<section class="resume-section">
+		<h2 class="resume-h2 mono">Professional Experience</h2>
+		<div class="entry-stack">
+			{#each experience as exp (exp.role)}
+				<div class="card entry-card">
+					<div class="entry-top">
+						<div>
+							<h3>{exp.organization} | {exp.role}</h3>
+						</div>
+						<span class="mono entry-period">{exp.period}</span>
+					</div>
+					<ul class="bullet-list">
+						{#each exp.bullets as bullet (bullet)}
+							<li>{bullet}</li>
+						{/each}
+					</ul>
+				</div>
+			{/each}
 		</div>
 	</section>
 </div>

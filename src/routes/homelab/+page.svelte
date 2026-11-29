@@ -14,7 +14,7 @@
 
 <section class="page-hero">
 	<div class="container">
-		<span class="eyebrow">Infrastructure & Networking</span>
+		<span class="eyebrow">Home Server</span>
 		<h1>Linux Homelab</h1>
 		<p>{homelab.summary}</p>
 	</div>
@@ -38,7 +38,7 @@
 		<div class="arch-head">
 			<div>
 				<span class="eyebrow">Packet Path</span>
-				<h2>DNS Filtering Architecture</h2>
+				<h2>How DNS Traffic Flows</h2>
 			</div>
 			<div class="arch-links mono">
 				<a href="/writeups/pihole-podman-fedora-selinux" class="section-link">
@@ -92,8 +92,8 @@
 	<section>
 		<div class="section-header">
 			<div>
-				<span class="eyebrow">Stack</span>
-				<h2>Services & Roadmap Nodes</h2>
+				<span class="eyebrow">Services</span>
+				<h2>What's Running (and Planned)</h2>
 			</div>
 		</div>
 

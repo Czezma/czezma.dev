@@ -27,11 +27,11 @@
 
 <section class="page-hero">
 	<div class="container">
-		<span class="eyebrow">Lab Notes</span>
+		<span class="eyebrow">Notes</span>
 		<h1>Writeups</h1>
 		<p>
-			Technical notes from building my Fedora Linux homelab, hardening containers with SELinux and
-			firewalld, and writing C++ security utilities.
+			Notes from setting up my Fedora home server, troubleshooting firewalld and SELinux, and
+			building my C++ log analyzer.
 		</p>
 
 		<div class="filter-bar" role="tablist" aria-label="Filter writeups by topic">
