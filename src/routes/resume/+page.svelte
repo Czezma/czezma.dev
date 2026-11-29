@@ -80,11 +80,10 @@
 	<section class="resume-section">
 		<h2 class="resume-h2 mono">Professional Summary</h2>
 		<p class="summary-text">
-			Computer Science student with a 4.0 GPA, CompTIA Network+ certification, and hands-on
+			Computer Science student (4.0 GPA) with CompTIA Network+ certification and hands-on
 			experience in Linux server administration, network troubleshooting, and C++ development.
-			Seeking a Summer 2027 IT internship where I can put my networking, Linux, and C++ skills to
-			work with a real IT team, keep growing technically, and become a reliable asset to the
-			company.
+			Seeking a Summer 2027 IT internship to apply networking and Linux skills on a team while
+			continuing to grow technically.
 		</p>
 	</section>
 

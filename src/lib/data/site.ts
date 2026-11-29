@@ -265,7 +265,8 @@ export const education: EducationEntry[] = [
 		location: 'Denison, TX',
 		degree: 'Associate of Science in Computer Science',
 		period: 'Expected May 2027',
-		details: 'GPA: 4.0/4.0 · 3× President’s List · Phi Theta Kappa Honor Society'
+		details:
+			'GPA: 4.0/4.0 · 3× President’s List · Phi Theta Kappa Honor Society · Coursework: Programming Fundamentals I–III (C++, incl. Data Structures); Computer Organization (Spring 2027)'
 	},
 	{
 		school: 'Southeastern Oklahoma State University',
@@ -281,7 +282,7 @@ export const experience: ExperienceEntry[] = [
 		organization: 'Dollar General',
 		period: 'April 2024 – November 2024',
 		bullets: [
-			'Delivered responsive customer service in a fast-paced retail environment, maintaining the highest customer satisfaction rating among peers.',
+			'Delivered responsive customer service in a fast-paced retail environment, consistently earning positive customer feedback.',
 			'Operated point-of-sale systems, processed transactions accurately, and resolved customer inquiries with professionalism.',
 			'Managed inventory restocking to meet store quotas while maintaining organized merchandise and store standards.'
 		]
