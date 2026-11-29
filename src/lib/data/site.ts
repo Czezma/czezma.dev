@@ -117,16 +117,16 @@ export const projects: Project[] = [
 		slug: 'sentinel-auth-log-analyzer',
 		name: 'Sentinel (AuthLogAnalyzer)',
 		tagline: 'C++ CLI tool for parsing Linux auth logs and spotting suspicious IP activity.',
-		outcome: 'Reads, parses, and validates SSH auth log entries (timestamps, usernames, status, IPv4, ports) via C++ CLI; brute-force detection and reporting in progress.',
+		outcome: 'Parses SSH auth logs and flags brute-force and username enumeration/spraying per IP with configurable thresholds; report export in progress.',
 		description:
 			'Built to combine my C++ coursework from school with the cybersecurity concepts I study on my own. The goal is to read in a Linux .log file, parse it for suspicious IP-based login activity, and generate a security report.',
 		category: 'cyber',
 		status: 'In Progress',
 		stack: ['C++', 'Linux Auth Logs', 'CLI', 'Git'],
 		highlights: [
-			'Implemented an interactive C++17 CLI, modular .log file reader with ReadResult error handling, and structured SSH auth log parser',
-			'Validates extracted fields (IPv4 octets, port range 1–65535, and malformed line rejection) using a fabricated sample log (auth_sample.log)',
-			'Next up: per-IP failed-login tracking, brute-force detection, and security report output'
+			'Modular C++17 CLI pipeline separating file I/O (log_reader), SSH log parsing with IPv4/port validation (log_parser), and detection (log_analyzer)',
+			'Tracks failed/accepted attempts and unique targeted usernames per IP (unordered_map + set) to flag brute-force and username enumeration/spraying',
+			'Supports configurable detection thresholds with validated input; next up: security report file export and testing against real Fedora logs'
 		],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		featured: true

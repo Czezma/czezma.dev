@@ -164,19 +164,19 @@ sudo firewall-cmd --reload`
 				],
 				bullets: [
 					'Interactive command-line menu with input validation so bad input never breaks the CLI loop',
-					'Modular C++17 architecture separating CLI utilities, file I/O (log_reader with ReadResult status handling), and log parsing (log_parser)',
+					'Modular C++17 pipeline separating CLI utilities, file I/O (log_reader with ReadResult status handling), log parsing (log_parser), and threat analysis (log_analyzer)',
 					'Structured SSH log entry parsing that extracts timestamps, usernames (handling optional "invalid user" prefixes), FAILED/ACCEPTED status, source IPv4 addresses, and ports into LogEntry records',
-					'Field validation (isValidIPv4 and isValidPort) that cleanly skips malformed or non-authentication lines without crashing'
+					'Field validation (isValidIPv4 and isValidPort) that cleanly skips malformed or non-authentication lines without crashing',
+					'Per-IP failed/accepted tracking and suspicious activity detection using std::unordered_map and std::set to flag brute-force and username enumeration/spraying bursts with configurable thresholds'
 				]
 			},
 			{
 				heading: 'What It Needs to Do Next',
 				paragraphs: [
-					'With structured parsing and field validation in place, the next stages focus on threat detection and reporting:'
+					'With parsing, validation, and suspicious activity detection working end-to-end in the CLI, the final stages focus on reporting and real-world validation:'
 				],
 				bullets: [
-					'Track failed login attempts per IP and flag potential brute-force bursts',
-					'Generate a readable security report summarizing top offending IPs and targeted accounts',
+					'Export formatted security reports summarizing offending IPs, alert types, and targeted accounts',
 					'Test against real journalctl / auth log exports from my Fedora server'
 				]
 			}
