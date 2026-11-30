@@ -64,7 +64,7 @@
 
 		<div class="resume-actions no-print">
 			{#if site.resumePdfPath}
-				<a href={site.resumePdfPath} download="Aidan-Head-Resume.pdf" class="btn btn-primary">
+				<a href={site.resumePdfPath} download="Aidan_Head_Resume.pdf" class="btn btn-primary">
 					Download PDF
 				</a>
 				<button type="button" class="btn btn-secondary" onclick={printResume}>Print PDF</button>
@@ -175,7 +175,7 @@
 				<div class="entry-top">
 					<div>
 						<h3>Networking & Technical Troubleshooting</h3>
-						<p class="entry-sub mono">DHCP / APIPA · Ethernet / PoE · Desktop Hardware</p>
+						<p class="entry-sub mono">DHCP / APIPA · Wi-Fi Troubleshooting · Desktop Hardware</p>
 					</div>
 				</div>
 				<ul class="bullet-list">

@@ -65,7 +65,7 @@ export const site = {
 	],
 	email: 'aidan.head.tech@gmail.com',
 	discordUserId: '406538571697356801',
-	resumePdfPath: '/resume_wbs.pdf',
+	resumePdfPath: '/Aidan_Head_Resume.pdf',
 	links: {
 		github: 'https://github.com/Czezma',
 		linkedin: 'https://www.linkedin.com/in/aidan-head/',
@@ -108,7 +108,7 @@ export const skills = [
 	},
 	{
 		group: 'Programming & Hardware',
-		items: ['C++', 'Python', 'Git', 'PC Assembly', 'Ethernet / PoE']
+		items: ['C++', 'Python', 'Git', 'PC Assembly', 'Hardware Troubleshooting']
 	}
 ];
 
@@ -282,14 +282,13 @@ export const experience: ExperienceEntry[] = [
 		organization: 'Dollar General',
 		period: 'April 2024 – November 2024',
 		bullets: [
-			'Delivered responsive customer service in a fast-paced retail environment, consistently earning positive customer feedback.',
-			'Operated point-of-sale systems, processed transactions accurately, and resolved customer inquiries with professionalism.',
-			'Managed inventory restocking to meet store quotas while maintaining organized merchandise and store standards.'
+			'Resolved customer inquiries and POS checkout issues calmly during peak shifts, keeping wait times low and earning consistent positive feedback.',
+			'Processed high-volume POS transactions with consistent register accuracy while keeping inventory restocked to store standards and deadlines.'
 		]
 	}
 ];
 
 export const troubleshootingHighlights = [
-	'Troubleshot wired and wireless network issues (Windows DHCP/APIPA, Wi-Fi extenders, and packet loss/jitter) using ipconfig, subnet checks, and bypassing the router to isolate ISP vs. local equipment issues.',
-	'Performed desktop hardware upgrades and component replacements (GPUs, RAM, NVMe SSDs, case fans) and assisted with physical Ethernet and PoE network equipment installation.'
+	'Diagnosed and resolved wired and wireless network issues (Windows DHCP/APIPA, Wi-Fi extenders, and packet loss/jitter) using ipconfig, subnet checks, and bypassing the router to isolate ISP vs. local equipment issues.',
+	'Performed desktop hardware upgrades and component replacements (GPUs, RAM, NVMe SSDs, cooling), verifying POST, BIOS recognition, and system stability after installation.'
 ];
