@@ -172,7 +172,7 @@ export const homelab = {
 	summary:
 		'I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU for larger local LLMs. I picked Fedora for its CLI/GUI balance and faster release cadence compared to Ubuntu, and use it to host Pi-hole, private Discord bots, and networking experiments.',
 	hostSpecs: [
-		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU)' },
+		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU): GTX 1070 -> RTX 3070' },
 		{ label: 'Host OS', value: 'Fedora Linux' },
 		{ label: 'Remote Access', value: 'SSH + Tailscale VPN' },
 		{ label: 'Security', value: 'SELinux Enforcing · firewalld Zones' }
