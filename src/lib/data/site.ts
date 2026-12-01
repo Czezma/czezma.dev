@@ -100,7 +100,7 @@ export const skills = [
 	},
 	{
 		group: 'Networking',
-		items: ['TCP/IP', 'DNS / Pi-hole', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3']
+		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3']
 	},
 	{
 		group: 'Tools & Security',
@@ -126,25 +126,25 @@ export const projects: Project[] = [
 		highlights: [
 			'Split into separate C++17 modules: log_reader, log_parser, log_analyzer, report_generator, and utilities',
 			'Validates IPv4 octets and TCP ports (1–65535), then tracks per-IP logins with unordered_map and set to catch brute-force and multi-username attempts',
-			'Uses configurable thresholds and writes formatted reports to any std::ostream (terminal output or exported .txt file)'
+			'Tested against real Fedora journalctl SSH logs (parsed 1,000 auth events out of 2,709 lines) and exports formatted reports to the terminal or a .txt file via std::ostream'
 		],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
 		featured: true
 	},
 	{
 		slug: 'pihole-homelab',
-		name: 'Pi-hole DNS Blocking (Podman + Fedora)',
-		tagline: 'Pi-hole v6 running in Podman on Fedora Linux with SELinux and firewalld.',
-		outcome: 'Blocks ads and trackers on my PC and iPhone without changing the household router DNS.',
+		name: 'Pi-hole + Unbound Recursive DNS (Podman + Fedora)',
+		tagline: 'Pi-hole v6 in Podman paired with native Unbound (DNSSEC) and automated systemd backups.',
+		outcome: 'Blocks ads and resolves DNS recursively with DNSSEC validation on my PC and iPhone without changing household router DNS.',
 		description:
-			"I wanted ad and tracker blocking on my own devices without changing the router's DNS for everyone else in the house, so I put Pi-hole v6 in a Podman container on my Fedora server.",
+			"I wanted ad blocking and local recursive DNS on my own devices without changing the router's DNS for everyone else in the house, so I paired Pi-hole v6 inside Podman with a native Unbound resolver and nightly systemd backups on my Fedora server.",
 		category: 'homelab',
 		status: 'Deployed',
-		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'SELinux', 'firewalld', 'DNS'],
+		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'Unbound', 'DNSSEC', 'SELinux', 'firewalld', 'systemd'],
 		highlights: [
-			'Set a static LAN IP via DHCP reservation and ran Pi-hole on a Podman bridge network',
-			'Kept SELinux enforcing with :Z volume labels and opened only ports 53 (TCP/UDP) and 8080 in firewalld',
-			'Pointed my Windows PC and iPhone to the Fedora server for DNS and tested ad blocking with nslookup'
+			'Runs Pi-hole inside a Podman container with SELinux :Z volume labels, firewalld allowlists, and podman-restart.service for clean boot ordering',
+			'Paired Pi-hole with native Unbound on port 5335 (labeled dns_port_t in SELinux) for local recursive lookups and DNSSEC validation, verified with dig',
+			'Set up nightly backups with a systemd timer and bash script that archives Pi-hole Teleporter exports, Unbound configs, firewalld zones, and semanage rules (14-day retention)'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
 		featured: true
@@ -180,12 +180,30 @@ export const homelab = {
 	services: [
 		{
 			name: 'Pi-hole v6 Ad & Tracker Blocking',
-			runtime: 'Podman (--restart unless-stopped)',
+			runtime: 'Podman (podman-restart.service)',
 			endpoint: 'LAN DNS :53 (TCP/UDP) · Web UI :8080',
-			security: 'SELinux :Z mount · firewalld allowlist',
+			security: 'SELinux :Z mount · firewalld allowlist · hashed password',
 			status: 'Running',
 			summary:
-				'Blocks ad and tracker domains inside a Podman container and forwards normal DNS queries to 1.1.1.1 and 9.9.9.9.'
+				'Blocks ad and tracker domains inside a Podman container and forwards allowed DNS queries across the Podman bridge to local Unbound.'
+		},
+		{
+			name: 'Unbound Recursive DNS (DNSSEC)',
+			runtime: 'Native systemd service',
+			endpoint: '127.0.0.1 & 10.88.0.1 :5335 (host + Podman bridge only)',
+			security: 'SELinux dns_port_t · strict access-control · DNSSEC',
+			status: 'Running',
+			summary:
+				'Resolves allowed queries straight from root and authoritative DNS servers, checks DNSSEC signatures (returning SERVFAIL on invalid ones), and caches answers locally.'
+		},
+		{
+			name: 'Automated Homelab Backups',
+			runtime: 'systemd timer + bash script (Persistent=true)',
+			endpoint: 'Daily 03:00 · 14-day rolling retention',
+			security: 'chmod 600 archives · Pi-hole Teleporter export',
+			status: 'Running',
+			summary:
+				'Backs up Pi-hole Teleporter exports, Unbound configs, firewalld zones, custom SELinux rules (semanage export), and Podman metadata into dated .tar.gz archives every night.'
 		},
 		{
 			name: 'Private Discord Bots & Local LLMs',
@@ -204,18 +222,24 @@ export const homelab = {
 			status: 'Running',
 			summary:
 				'Remote SSH access and iOS Shortcut triggers over Tailscale so port 22 never has to be exposed to the internet.'
+		}
+	] as HomelabService[],
+	lessonsLearned: [
+		{
+			title: 'SELinux port labels vs. firewalld',
+			detail:
+				'firewalld controls what network traffic can reach a port, while SELinux controls what local services are allowed to bind to. Running Unbound on port 5335 meant labeling 5335 (TCP/UDP) as dns_port_t with semanage before SELinux would let it start.'
 		},
 		{
-			name: 'Unbound Recursive DNS',
-			runtime: 'Podman / Host Service',
-			endpoint: 'Local upstream for Pi-hole',
-			security: 'DNSSEC · direct root lookups',
-			status: 'Planned',
-			summary:
-				'Pair Pi-hole with Unbound so the server resolves DNS directly instead of forwarding to third-party resolvers.'
-		}
-	] satisfies HomelabService[],
-	lessonsLearned: [
+			title: 'Why I kept Pi-hole LAN-only on a shared tailnet',
+			detail:
+				'I originally planned to set Pi-hole as a Tailscale Global Nameserver for my phone, then realized invited friends share the same tailnet. Overriding global DNS would make my home server a single point of failure for their internet, so I kept Pi-hole LAN-only.'
+		},
+		{
+			title: 'Real SSH logs & false positives in Sentinel',
+			detail:
+				'Running Sentinel on 2,709 real journalctl SSH lines from my Fedora box parsed 1,000 auth events cleanly, and also flagged my own devices for a few spread-out password typos. It was a good hands-on look at why real tools track failures within a time window.'
+		},
 		{
 			title: 'Tailscale SSH blocked by firewalld zone rules',
 			detail:
@@ -229,7 +253,7 @@ export const homelab = {
 		{
 			title: 'Podman NAT & SELinux volume labels',
 			detail:
-				'Podman puts containers on a private bridge network and SELinux blocks unlabeled host mounts by default, so Pi-hole needed :Z volume labels and listening mode set to ALL.'
+				'Podman puts containers on a private bridge network and SELinux blocks unlabeled host mounts by default, so Pi-hole needed :Z volume labels, listening mode set to ALL, and podman-restart.service enabled with boot-order dependencies.'
 		},
 		{
 			title: 'Encrypted DNS bypassing Pi-hole',
@@ -238,10 +262,10 @@ export const homelab = {
 		}
 	],
 	roadmap: [
-		'Pair Pi-hole with Unbound for local recursive DNS with DNSSEC',
-		'Route phone DNS through Pi-hole over Tailscale when away from home',
-		'Set up automatic backups for Pi-hole configs and server settings',
-		'Test Sentinel (AuthLogAnalyzer) against real Linux auth logs from my Fedora server'
+		'Sync nightly backups off-host to my Windows PC or an external drive so they are not only stored on the server',
+		'Add time-windowed failure checks to Sentinel so spread-out password typos stop triggering false positives',
+		'Look into an opt-in Tailscale Exit Node or WireGuard split-tunnel for remote phone DNS without affecting friends on the tailnet',
+		'Set up basic uptime and disk usage monitoring on the Fedora server'
 	],
 	screenshots: [
 		{

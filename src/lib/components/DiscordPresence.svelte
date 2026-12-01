@@ -444,10 +444,8 @@
 
 <style>
 	.presence-card {
-		padding: 1.05rem 1.35rem;
-		background:
-			linear-gradient(135deg, rgba(245, 197, 66, 0.04), rgba(155, 31, 169, 0.05)),
-			var(--bg-card);
+		padding: 0.9rem 1.15rem;
+		background: var(--bg-card);
 	}
 
 	.presence-setup {
@@ -617,9 +615,9 @@
 	}
 
 	.activity-thumb {
-		width: 46px;
-		height: 46px;
-		border-radius: 9px;
+		width: 44px;
+		height: 44px;
+		border-radius: var(--radius-sm);
 		object-fit: cover;
 		border: 1px solid var(--border);
 		flex-shrink: 0;
@@ -634,7 +632,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.45rem;
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 	}
 
 	.activity-title strong {
@@ -645,28 +643,24 @@
 
 	.activity-badge {
 		font-size: 0.64rem;
-		padding: 0.12rem 0.4rem;
-		border-radius: 5px;
+		padding: 0.1rem 0.35rem;
+		border-radius: 3px;
 		color: var(--gold);
-		background: rgba(245, 197, 66, 0.12);
-		border: 1px solid rgba(245, 197, 66, 0.25);
+		background: var(--bg-subtle);
+		border: 1px solid var(--border);
 		flex-shrink: 0;
 	}
 
 	.apple-badge {
 		color: #fb5c74;
-		background: rgba(250, 45, 72, 0.13);
-		border-color: rgba(250, 45, 72, 0.32);
 	}
 
 	.spotify-badge {
-		color: #1ed760;
-		background: rgba(30, 215, 96, 0.12);
-		border-color: rgba(30, 215, 96, 0.28);
+		color: var(--green);
 	}
 
 	.activity-line {
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
@@ -692,22 +686,22 @@
 	}
 
 	.progress-track {
-		height: 3px;
+		height: 2px;
 		flex: 1;
 		min-width: 90px;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.08);
+		border-radius: 2px;
+		background: var(--border);
 		overflow: hidden;
 	}
 
 	.progress-fill {
 		height: 100%;
-		background: linear-gradient(90deg, #1ed760, var(--gold));
+		background: var(--green);
 		transition: width 1s linear;
 	}
 
 	.apple-fill {
-		background: linear-gradient(90deg, #fa2d48, var(--gold));
+		background: #fb5c74;
 	}
 
 	.progress-time {

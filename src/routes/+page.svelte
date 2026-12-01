@@ -18,14 +18,9 @@
 <section class="hero">
 	<div class="container hero-grid">
 		<div class="hero-copy">
-			<h1 class="hero-title">
-				Hi, I'm <span class="gradient-text">{site.name}</span>.
-			</h1>
-
+			<h1 class="hero-title">Hi, I'm {site.name}.</h1>
 			<p class="hero-role">{site.role}</p>
-
-			<p class="hero-meta mono">{site.location} | {site.availability}</p>
-
+			<p class="hero-meta mono">{site.location} · {site.availability}</p>
 			<p class="hero-bio">{site.bio}</p>
 
 			<div class="hero-creds mono">
@@ -33,30 +28,31 @@
 					href={site.links.networkPlusBadge}
 					target="_blank"
 					rel="noreferrer"
-					class="cred-chip cred-chip-accent"
+					class="cred-link"
 				>
 					CompTIA Network+ ↗
 				</a>
-				<span class="cred-chip">Security+ (In Progress)</span>
-				<span class="cred-chip">4.0 GPA · CS</span>
+				<span class="cred-sep" aria-hidden="true">/</span>
+				<span>Security+ (In Progress)</span>
+				<span class="cred-sep" aria-hidden="true">/</span>
+				<span>4.0 GPA CS</span>
 			</div>
 
 			<div class="hero-actions">
 				<a href="/resume" class="btn btn-primary">View Resume</a>
 				<a href="/projects" class="btn btn-secondary">Projects</a>
-				<a href="/homelab" class="btn btn-secondary">Linux Homelab</a>
+				<a href="/homelab" class="btn btn-secondary">Homelab</a>
 				<CopyEmailButton label="Copy Email" />
 			</div>
 		</div>
 
 		<div class="hero-art" aria-hidden="true">
-			<div class="art-glow"></div>
 			<img
 				src="/images/tails-hero.png"
 				alt=""
 				class="tails-hero-img"
-				width="520"
-				height="520"
+				width="420"
+				height="420"
 				fetchpriority="high"
 			/>
 		</div>
@@ -71,29 +67,31 @@
 
 <section class="home-section">
 	<div class="container">
-		<div class="about-card card">
-			<div class="about-copy">
-				<h2>About</h2>
-				<div class="about-paragraphs">
-					{#each site.about as paragraph (paragraph)}
-						<p>{paragraph}</p>
-					{/each}
-				</div>
+		<div class="section-header">
+			<h2>About</h2>
+		</div>
+
+		<div class="about-grid">
+			<div class="about-paragraphs">
+				{#each site.about as paragraph (paragraph)}
+					<p>{paragraph}</p>
+				{/each}
 			</div>
-			<div class="about-milestones mono">
-				<div class="milestone">
-					<span class="spec-label">Current</span>
-					<span class="spec-val">Grayson College · A.S. CS (4.0 GPA)</span>
+
+			<dl class="about-facts mono">
+				<div class="fact-row">
+					<dt>Current</dt>
+					<dd>Grayson College · A.S. CS (4.0 GPA)</dd>
 				</div>
-				<div class="milestone">
-					<span class="spec-label">Transfer Plan</span>
-					<span class="spec-val">Southeastern Oklahoma State Univ. (Fall 2027)</span>
+				<div class="fact-row">
+					<dt>Transfer</dt>
+					<dd>Southeastern Oklahoma State Univ. (Fall 2027)</dd>
 				</div>
-				<div class="milestone">
-					<span class="spec-label">Goal</span>
-					<span class="spec-val">Summer 2027 Internship → Cybersecurity Analyst</span>
+				<div class="fact-row">
+					<dt>Goal</dt>
+					<dd>Summer 2027 Internship → Cybersecurity Analyst</dd>
 				</div>
-			</div>
+			</dl>
 		</div>
 	</div>
 </section>
@@ -105,42 +103,33 @@
 			<a href="/projects" class="section-link">All projects →</a>
 		</div>
 
-		<div class="projects-grid">
+		<div class="project-rows">
 			{#each featuredProjects as project (project.slug)}
-				<article class="card card-interactive project-card">
-					<div class="project-top">
-						<span class="tag tag-accent">{project.category}</span>
-						<span
-							class="tag"
-							class:tag-status={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
-							class:tag-wip={project.status === 'In Progress'}
-						>
-							{project.status}
-						</span>
+				<article class="project-row">
+					<div class="project-row-head">
+						<div class="project-row-title">
+							<h3>{project.name}</h3>
+							<span
+								class="status-label"
+								class:is-live={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
+								class:is-wip={project.status === 'In Progress'}
+							>
+								{project.status}
+							</span>
+						</div>
+
+						<div class="project-row-links mono">
+							{#if project.repoUrl}
+								<a href={project.repoUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
+							{/if}
+							{#if project.category === 'homelab'}
+								<a href="/homelab">Homelab →</a>
+							{/if}
+						</div>
 					</div>
 
-					<h3>{project.name}</h3>
 					<p class="project-desc">{project.description}</p>
-					<p class="project-outcome mono">{project.outcome}</p>
-
-					<div class="tag-row">
-						{#each project.stack as tech (tech)}
-							<span class="tag">{tech}</span>
-						{/each}
-					</div>
-
-					<div class="project-footer mono">
-						{#if project.repoUrl}
-							<a href={project.repoUrl} target="_blank" rel="noreferrer" class="repo-link">
-								GitHub Repository ↗
-							</a>
-						{:else}
-							<a href="/homelab" class="repo-link">Inspect Homelab →</a>
-						{/if}
-						{#if project.category === 'homelab' && project.repoUrl}
-							<a href="/homelab" class="detail-link">Architecture →</a>
-						{/if}
-					</div>
+					<p class="project-stack mono">{project.stack.join(' · ')}</p>
 				</article>
 			{/each}
 		</div>
@@ -149,23 +138,21 @@
 
 <section class="home-section">
 	<div class="container">
-		<div class="homelab-banner card">
-			<div class="homelab-banner-copy">
-				<h2>Linux Homelab</h2>
-				<p>{homelab.summary}</p>
-				<div class="spec-pills mono">
-					{#each homelab.hostSpecs as spec (spec.label)}
-						<div class="spec-pill">
-							<span class="spec-label">{spec.label}</span>
-							<span class="spec-val">{spec.value}</span>
-						</div>
-					{/each}
-				</div>
-			</div>
-			<div class="homelab-banner-cta">
-				<a href="/homelab" class="btn btn-secondary">Inspect Homelab →</a>
-			</div>
+		<div class="section-header">
+			<h2>Linux Homelab</h2>
+			<a href="/homelab" class="section-link">Full setup →</a>
 		</div>
+
+		<p class="homelab-intro">{homelab.summary}</p>
+
+		<dl class="specs-strip mono">
+			{#each homelab.hostSpecs as spec (spec.label)}
+				<div class="spec-cell">
+					<dt>{spec.label}</dt>
+					<dd>{spec.value}</dd>
+				</div>
+			{/each}
+		</dl>
 	</div>
 </section>
 
@@ -176,16 +163,14 @@
 			<a href="/writeups" class="section-link">All writeups →</a>
 		</div>
 
-		<div class="writeups-grid">
+		<div class="writeup-rows">
 			{#each writeups as post (post.slug)}
-				<a href="/writeups/{post.slug}" class="card card-interactive writeup-mini">
-					<div class="project-top">
-						<span class="tag tag-accent">{post.category}</span>
-						<span class="mono mini-time">{post.readTime}</span>
+				<a href="/writeups/{post.slug}" class="writeup-row">
+					<div class="writeup-row-top">
+						<h3>{post.title}</h3>
+						<span class="mono writeup-meta">{post.category} · {post.readTime}</span>
 					</div>
-					<h3>{post.title}</h3>
-					<p class="project-desc">{post.summary}</p>
-					<span class="mono read-link">Read writeup →</span>
+					<p class="writeup-summary">{post.summary}</p>
 				</a>
 			{/each}
 		</div>
@@ -200,135 +185,113 @@
 		</div>
 
 		<div class="toolkit-grid">
-			<div class="card cert-card">
-				<span class="eyebrow">Certifications</span>
-				<div class="cert-list">
-					{#each certifications as cert (cert.name)}
-						<div class="cert-item">
-							<div class="cert-head">
-								<h3>{cert.name} <span class="mono cert-code">({cert.code})</span></h3>
-								<span
-									class="tag"
-									class:tag-status={cert.status === 'Earned'}
-									class:tag-wip={cert.status === 'In Progress'}
-								>
-									{cert.date}
-								</span>
-							</div>
-							<p class="cert-note">{cert.note}</p>
-							{#if cert.badgeUrl}
-								<a href={cert.badgeUrl} target="_blank" rel="noreferrer" class="mono verify-inline">
-									Verify on Credly ↗
-								</a>
-							{/if}
+			<div class="cert-list">
+				{#each certifications as cert (cert.name)}
+					<div class="cert-item">
+						<div class="cert-head">
+							<h3>{cert.name} <span class="mono cert-code">({cert.code})</span></h3>
+							<span
+								class="status-label"
+								class:is-live={cert.status === 'Earned'}
+								class:is-wip={cert.status === 'In Progress'}
+							>
+								{cert.date}
+							</span>
 						</div>
-					{/each}
-				</div>
-			</div>
-
-			<div class="skills-grid">
-				{#each skills as group (group.group)}
-					<div class="card skill-card">
-						<h3 class="mono skill-heading">{group.group}</h3>
-						<div class="tag-row">
-							{#each group.items as item (item)}
-								<span class="tag">{item}</span>
-							{/each}
-						</div>
+						<p class="cert-note">{cert.note}</p>
+						{#if cert.badgeUrl}
+							<a href={cert.badgeUrl} target="_blank" rel="noreferrer" class="mono verify-inline">
+								Verify on Credly ↗
+							</a>
+						{/if}
 					</div>
 				{/each}
 			</div>
+
+			<dl class="skills-list">
+				{#each skills as group (group.group)}
+					<div class="skill-row">
+						<dt class="mono">{group.group}</dt>
+						<dd>{group.items.join(', ')}</dd>
+					</div>
+				{/each}
+			</dl>
 		</div>
 	</div>
 </section>
 
 <style>
 	.hero {
-		position: relative;
-		padding: clamp(3.5rem, 8vw, 5.75rem) 0 clamp(2.75rem, 6vw, 4.5rem);
-		overflow: hidden;
+		padding: clamp(2.75rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
 	}
 
 	.hero-grid {
-		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
 		align-items: center;
 		gap: 2.5rem;
 	}
 
-	.hero-copy {
-		position: relative;
-		z-index: 2;
-	}
-
 	.hero-title {
-		font-size: clamp(2.4rem, 5.5vw, 3.85rem);
+		font-size: clamp(2.1rem, 4.8vw, 3.15rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
 	}
 
 	.hero-role {
-		margin-top: 0.65rem;
-		font-family: var(--font-display);
-		font-size: clamp(1.15rem, 2.2vw, 1.45rem);
-		color: var(--text);
+		margin-top: 0.5rem;
+		font-size: 1.15rem;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.hero-meta {
-		margin-top: 0.5rem;
-		font-size: 0.82rem;
-		color: var(--gold);
+		margin-top: 0.45rem;
+		font-size: 0.8rem;
+		color: var(--text-dim);
 	}
 
 	.hero-bio {
-		margin-top: 1.1rem;
-		max-width: 54ch;
-		font-size: 1.02rem;
+		margin-top: 1.15rem;
+		max-width: 56ch;
+		font-size: 0.98rem;
 		color: var(--text-muted);
+		line-height: 1.65;
 	}
 
 	.hero-creds {
-		margin-top: 1.45rem;
+		margin-top: 1.15rem;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.cred-chip {
-		padding: 0.34rem 0.72rem;
-		border-radius: 8px;
+		align-items: center;
+		gap: 0.45rem 0.6rem;
 		font-size: 0.78rem;
 		color: var(--text-muted);
-		background: rgba(255, 255, 255, 0.035);
-		border: 1px solid var(--border);
 	}
 
-	.cred-chip-accent {
+	.cred-link {
 		color: var(--gold);
-		background: rgba(245, 197, 66, 0.09);
-		border-color: rgba(245, 197, 66, 0.28);
-		transition:
-			border-color 0.2s ease,
-			background-color 0.2s ease;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-color: rgba(240, 180, 41, 0.4);
 	}
 
-	.cred-chip-accent:hover {
-		border-color: var(--gold);
-		background: rgba(245, 197, 66, 0.16);
+	.cred-link:hover {
+		text-decoration-color: var(--gold);
+	}
+
+	.cred-sep {
+		color: var(--border-hover);
 	}
 
 	.hero-actions {
-		margin-top: 1.85rem;
+		margin-top: 1.6rem;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: 0.6rem;
 	}
 
-	/* Minimalistic Tails hero art */
 	.hero-art {
-		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
@@ -336,29 +299,9 @@
 		user-select: none;
 	}
 
-	.art-glow {
-		position: absolute;
-		right: 4%;
-		width: 72%;
-		height: 72%;
-		border-radius: 50%;
-		background: radial-gradient(
-			circle at 50% 45%,
-			rgba(245, 197, 66, 0.06) 0%,
-			rgba(220, 74, 52, 0.045) 48%,
-			rgba(155, 31, 169, 0.045) 75%,
-			transparent 100%
-		);
-		filter: blur(46px);
-		z-index: 0;
-	}
-
 	.tails-hero-img {
-		position: relative;
-		z-index: 1;
-		width: min(100%, 465px);
+		width: min(100%, 340px);
 		height: auto;
-		opacity: 0.98;
 	}
 
 	.presence-section {
@@ -369,219 +312,224 @@
 		padding: 2.5rem 0;
 	}
 
-	.projects-grid {
+	/* About */
+	.about-grid {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem;
-	}
-
-	.project-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-	}
-
-	.project-top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-
-	.project-card h3 {
-		font-size: 1.15rem;
-	}
-
-	.project-desc {
-		color: var(--text-muted);
-		font-size: 0.93rem;
-		flex: 1;
-	}
-
-	.project-outcome {
-		font-size: 0.78rem;
-		color: var(--text-muted);
-		line-height: 1.5;
-	}
-
-	.about-card {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-		gap: 1.75rem;
+		grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+		gap: 2.25rem;
 		align-items: start;
 	}
 
-	.about-copy h2 {
-		font-size: clamp(1.45rem, 2.8vw, 1.85rem);
-		margin-top: 0.35rem;
-	}
-
 	.about-paragraphs {
-		margin-top: 0.85rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 0.85rem;
 		color: var(--text-muted);
 		font-size: 0.96rem;
-		line-height: 1.65;
+		line-height: 1.68;
 	}
 
-	.about-milestones {
-		display: flex;
-		flex-direction: column;
-		gap: 0.7rem;
-	}
-
-	.milestone {
-		padding: 0.78rem 0.95rem;
-		border-radius: 10px;
-		background: rgba(7, 7, 11, 0.55);
-		border: 1px solid var(--border);
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.project-footer {
-		margin-top: 0.35rem;
-		padding-top: 0.9rem;
+	.about-facts {
+		margin: 0;
 		border-top: 1px solid var(--border);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		font-size: 0.8rem;
 	}
 
-	.repo-link {
-		color: var(--text);
-		transition: color 0.18s ease;
-	}
-
-	.repo-link:hover,
-	.detail-link:hover {
-		color: var(--gold);
-	}
-
-	.detail-link {
-		color: var(--text-muted);
-	}
-
-	/* Homelab banner */
-	.homelab-banner {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1.75rem;
-		background:
-			linear-gradient(135deg, rgba(245, 197, 66, 0.05), rgba(155, 31, 169, 0.06)),
-			var(--bg-card);
-	}
-
-	.homelab-banner-copy {
-		flex: 1 1 560px;
-	}
-
-	.homelab-banner h2 {
-		font-size: clamp(1.5rem, 3vw, 2rem);
-		margin-top: 0.35rem;
-	}
-
-	.homelab-banner p {
-		margin-top: 0.7rem;
-		color: var(--text-muted);
-		max-width: 64ch;
-	}
-
-	.spec-pills {
-		margin-top: 1.3rem;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-		gap: 0.75rem;
-	}
-
-	.spec-pill {
-		padding: 0.75rem 0.9rem;
-		border-radius: 10px;
-		background: rgba(7, 7, 11, 0.55);
-		border: 1px solid var(--border);
+	.fact-row {
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
 	}
 
-	.spec-label {
+	.fact-row dt {
 		font-size: 0.7rem;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 		color: var(--text-dim);
 	}
 
-	.spec-val {
-		font-size: 0.84rem;
+	.fact-row dd {
+		margin: 0;
+		font-size: 0.82rem;
 		color: var(--text);
 	}
 
-	.writeups-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem;
-	}
-
-	.writeup-mini {
+	/* Projects list */
+	.project-rows {
 		display: flex;
 		flex-direction: column;
-		gap: 0.8rem;
 	}
 
-	.writeup-mini h3 {
-		font-size: 1.15rem;
-		line-height: 1.3;
+	.project-row {
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
 
-	.mini-time {
-		font-size: 0.74rem;
-		color: var(--text-dim);
+	.project-row:first-child {
+		padding-top: 0;
 	}
 
-	.read-link {
-		margin-top: 0.2rem;
+	.project-row-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+	}
+
+	.project-row-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.project-row h3 {
+		font-size: 1.05rem;
+		font-weight: 600;
+	}
+
+	.project-row-links {
+		display: flex;
+		gap: 1rem;
 		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.project-row-links a:hover {
 		color: var(--gold);
 	}
 
-	/* Toolkit */
-	.toolkit-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
-		gap: 1.25rem;
+	.project-desc {
+		color: var(--text-muted);
+		font-size: 0.93rem;
+		max-width: 72ch;
 	}
 
-	.cert-card {
+	.project-stack {
+		font-size: 0.76rem;
+		color: var(--text-dim);
+		margin-top: 0.15rem;
+	}
+
+	/* Homelab section */
+	.homelab-intro {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		max-width: 72ch;
+		margin-bottom: 1.25rem;
+	}
+
+	.specs-strip {
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--bg-card);
+		overflow: hidden;
+	}
+
+	.spec-cell {
+		padding: 0.9rem 1rem;
+		border-right: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		background:
-			linear-gradient(160deg, rgba(245, 197, 66, 0.06), rgba(12, 12, 17, 0.9)),
-			var(--bg-card);
+		gap: 0.25rem;
+	}
+
+	.spec-cell:last-child {
+		border-right: none;
+	}
+
+	.spec-cell dt {
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--text-dim);
+	}
+
+	.spec-cell dd {
+		margin: 0;
+		font-size: 0.8rem;
+		color: var(--text);
+	}
+
+	/* Writeups index */
+	.writeup-rows {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.writeup-row {
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.writeup-row:first-child {
+		padding-top: 0;
+	}
+
+	.writeup-row-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.4rem 1rem;
+	}
+
+	.writeup-row h3 {
+		font-size: 1.02rem;
+		font-weight: 600;
+		transition: color 0.15s ease;
+	}
+
+	.writeup-row:hover h3 {
+		color: var(--gold);
+	}
+
+	.writeup-meta {
+		font-size: 0.76rem;
+		color: var(--text-dim);
+		white-space: nowrap;
+	}
+
+	.writeup-summary {
+		color: var(--text-muted);
+		font-size: 0.91rem;
+		max-width: 74ch;
+	}
+
+	/* Certs & Skills */
+	.toolkit-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 2.5rem;
+		align-items: start;
 	}
 
 	.cert-list {
 		display: flex;
 		flex-direction: column;
-		gap: 1.15rem;
 	}
 
 	.cert-item {
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
-	.cert-item + .cert-item {
-		padding-top: 1.1rem;
-		border-top: 1px solid var(--border);
+	.cert-item:first-child {
+		padding-top: 0;
 	}
 
 	.cert-head {
@@ -592,23 +540,24 @@
 		gap: 0.5rem;
 	}
 
-	.cert-card h3 {
-		font-size: 1.12rem;
+	.cert-item h3 {
+		font-size: 1rem;
+		font-weight: 600;
 	}
 
 	.cert-code {
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		font-weight: 400;
 		color: var(--text-dim);
 	}
 
 	.cert-note {
 		color: var(--text-muted);
-		font-size: 0.9rem;
+		font-size: 0.89rem;
 	}
 
 	.verify-inline {
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		color: var(--gold);
 		align-self: flex-start;
 	}
@@ -617,54 +566,79 @@
 		text-decoration: underline;
 	}
 
-	.skills-grid {
+	.skills-list {
+		margin: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.skill-row {
+		padding: 0.85rem 0;
+		border-bottom: 1px solid var(--border);
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		grid-template-columns: 165px 1fr;
+		gap: 0.75rem;
+		align-items: baseline;
 	}
 
-	.skill-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
+	.skill-row dt {
+		font-size: 0.76rem;
+		color: var(--text-dim);
 	}
 
-	.skill-heading {
-		font-size: 0.82rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--gold);
+	.skill-row dd {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--text-muted);
 	}
 
-	@media (max-width: 960px) {
+	@media (max-width: 860px) {
 		.hero-grid {
 			grid-template-columns: 1fr;
 		}
 
 		.hero-art {
-			position: absolute;
-			right: -40px;
-			top: 50%;
-			transform: translateY(-50%);
-			width: 320px;
-			opacity: 0.24;
-			z-index: 1;
+			display: none;
 		}
 
-		.projects-grid,
-		.writeups-grid {
+		.about-grid,
+		.toolkit-grid {
 			grid-template-columns: 1fr;
+			gap: 1.75rem;
 		}
 
-		.toolkit-grid,
-		.about-card {
-			grid-template-columns: 1fr;
+		.specs-strip {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.spec-cell {
+			border-bottom: 1px solid var(--border);
+		}
+
+		.spec-cell:nth-child(2n) {
+			border-right: none;
+		}
+
+		.spec-cell:nth-last-child(-n + 2) {
+			border-bottom: none;
 		}
 	}
 
-	@media (max-width: 600px) {
-		.skills-grid {
+	@media (max-width: 560px) {
+		.specs-strip {
 			grid-template-columns: 1fr;
+		}
+
+		.spec-cell {
+			border-right: none;
+		}
+
+		.spec-cell:nth-last-child(2) {
+			border-bottom: 1px solid var(--border);
+		}
+
+		.skill-row {
+			grid-template-columns: 1fr;
+			gap: 0.2rem;
 		}
 	}
 </style>

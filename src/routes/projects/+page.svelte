@@ -26,7 +26,6 @@
 
 <section class="page-hero">
 	<div class="container">
-		<span class="eyebrow">Portfolio</span>
 		<h1>Projects</h1>
 		<p>
 			Things I've built to solve my own annoyances or get hands-on practice with what I'm studying
@@ -53,15 +52,16 @@
 <section class="container">
 	<div class="project-list">
 		{#each filteredProjects as project (project.slug)}
-			<article class="card card-interactive project-item">
+			<article class="project-entry">
 				<div class="item-header">
 					<div>
-						<div class="badges">
-							<span class="tag tag-accent">{project.category}</span>
+						<div class="meta-line mono">
+							<span class="cat-label">{project.category}</span>
+							<span class="sep" aria-hidden="true">·</span>
 							<span
-								class="tag"
-								class:tag-status={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
-								class:tag-wip={project.status === 'In Progress'}
+								class="status-label"
+								class:is-live={project.status === 'Deployed' || project.status === 'Live' || project.status === 'Complete'}
+								class:is-wip={project.status === 'In Progress'}
 							>
 								{project.status}
 							</span>
@@ -70,20 +70,19 @@
 						<p class="tagline">{project.tagline}</p>
 					</div>
 
-					<div class="item-links">
+					<div class="item-links mono">
 						{#if project.repoUrl}
 							<a href={project.repoUrl} target="_blank" rel="noreferrer" class="btn btn-secondary">
-								View on GitHub ↗
+								GitHub ↗
 							</a>
 						{/if}
 						{#if project.category === 'homelab'}
-							<a href="/homelab" class="btn btn-secondary">Homelab Details →</a>
+							<a href="/homelab" class="btn btn-secondary">Homelab →</a>
 						{/if}
 					</div>
 				</div>
 
 				<p class="description">{project.description}</p>
-				<p class="outcome mono">{project.outcome}</p>
 
 				<ul class="highlights">
 					{#each project.highlights as point (point)}
@@ -91,59 +90,28 @@
 					{/each}
 				</ul>
 
-				<div class="tag-row">
-					{#each project.stack as tech (tech)}
-						<span class="tag">{tech}</span>
-					{/each}
-				</div>
+				<p class="stack-line mono">{project.stack.join(' · ')}</p>
 			</article>
 		{/each}
 	</div>
 </section>
 
 <style>
-	.filter-bar {
-		margin-top: 1.6rem;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.filter-btn {
-		padding: 0.45rem 0.9rem;
-		border-radius: 9px;
-		font-size: 0.82rem;
-		color: var(--text-muted);
-		background: rgba(255, 255, 255, 0.035);
-		border: 1px solid var(--border);
-		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease,
-			background-color 0.18s ease;
-	}
-
-	.filter-btn:hover {
-		color: var(--text);
-		border-color: var(--border-hover);
-	}
-
-	.filter-btn.active {
-		color: var(--gold);
-		background: rgba(245, 197, 66, 0.11);
-		border-color: rgba(245, 197, 66, 0.35);
-	}
-
 	.project-list {
 		display: flex;
 		flex-direction: column;
-		gap: 1.35rem;
 	}
 
-	.project-item {
+	.project-entry {
+		padding: 2rem 0;
+		border-bottom: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 0.85rem;
+	}
+
+	.project-entry:first-child {
+		padding-top: 0;
 	}
 
 	.item-header {
@@ -154,51 +122,64 @@
 		gap: 1rem;
 	}
 
-	.badges {
+	.meta-line {
 		display: flex;
-		gap: 0.45rem;
-		margin-bottom: 0.55rem;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.76rem;
+		margin-bottom: 0.4rem;
+	}
+
+	.cat-label {
+		color: var(--gold);
+	}
+
+	.sep {
+		color: var(--border-hover);
 	}
 
 	.item-header h2 {
-		font-size: 1.45rem;
+		font-size: 1.35rem;
+		font-weight: 600;
 	}
 
 	.tagline {
-		margin-top: 0.3rem;
+		margin-top: 0.25rem;
 		color: var(--text-muted);
-		font-size: 0.96rem;
+		font-size: 0.94rem;
 	}
 
 	.item-links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 
 	.description {
 		color: var(--text);
-		opacity: 0.9;
-		max-width: 78ch;
-	}
-
-	.outcome {
-		font-size: 0.84rem;
-		color: var(--gold);
+		opacity: 0.92;
+		font-size: 0.95rem;
 		max-width: 74ch;
 	}
 
 	.highlights {
 		margin: 0;
-		padding-left: 1.2rem;
+		padding-left: 1.15rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.42rem;
+		gap: 0.4rem;
 		color: var(--text-muted);
-		font-size: 0.94rem;
+		font-size: 0.92rem;
+		max-width: 76ch;
 	}
 
 	.highlights li::marker {
 		color: var(--crimson);
+	}
+
+	.stack-line {
+		font-size: 0.76rem;
+		color: var(--text-dim);
+		margin-top: 0.15rem;
 	}
 </style>

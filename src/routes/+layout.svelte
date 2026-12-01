@@ -163,13 +163,13 @@
 		position: sticky;
 		top: 0;
 		z-index: 40;
-		background: rgba(3, 3, 5, 0.84);
-		backdrop-filter: blur(14px);
+		background: rgba(11, 12, 14, 0.94);
+		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--border);
 	}
 
 	.header-inner {
-		height: 64px;
+		height: 58px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -179,9 +179,9 @@
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.5rem;
 		font-weight: 600;
-		font-size: 0.96rem;
+		font-size: 0.94rem;
 		letter-spacing: -0.01em;
 		white-space: nowrap;
 	}
@@ -192,77 +192,77 @@
 	}
 
 	.brand-sep {
-		color: var(--text-dim);
+		color: var(--border-hover);
 		font-weight: 400;
 	}
 
 	.brand-text {
-		color: var(--text-muted);
-		font-size: 0.88rem;
-		font-weight: 500;
+		color: var(--text-dim);
+		font-size: 0.84rem;
+		font-weight: 400;
 	}
 
 	.nav-desktop {
 		display: flex;
 		align-items: center;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 
 	.nav-link {
-		padding: 0.42rem 0.78rem;
-		border-radius: 8px;
-		font-size: 0.89rem;
+		padding: 0.35rem 0.65rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.88rem;
 		color: var(--text-muted);
-		transition:
-			color 0.18s ease,
-			background-color 0.18s ease;
+		transition: color 0.15s ease;
+		position: relative;
 	}
 
 	.nav-link:hover {
 		color: var(--text);
-		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.nav-link.active {
 		color: var(--text);
-		background: rgba(245, 197, 66, 0.1);
-		box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.24);
+	}
+
+	.nav-link.active::after {
+		content: '';
+		position: absolute;
+		left: 0.65rem;
+		right: 0.65rem;
+		bottom: -1px;
+		height: 2px;
+		background: var(--gold);
 	}
 
 	.header-actions {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.25rem;
 	}
 
 	.icon-link {
-		width: 36px;
-		height: 36px;
+		width: 34px;
+		height: 34px;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 9px;
+		border-radius: var(--radius-sm);
 		color: var(--text-muted);
-		border: 1px solid transparent;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease,
-			background-color 0.18s ease;
+		transition: color 0.15s ease;
 	}
 
 	.icon-link:hover {
-		color: var(--gold);
-		border-color: var(--border);
-		background: rgba(255, 255, 255, 0.04);
+		color: var(--text);
 	}
 
 	.menu-toggle {
 		display: none;
-		width: 38px;
-		height: 38px;
-		border-radius: 9px;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border);
-		background: rgba(255, 255, 255, 0.03);
+		background: var(--bg-card);
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
@@ -272,28 +272,28 @@
 
 	.menu-toggle span {
 		display: block;
-		width: 16px;
+		width: 15px;
 		height: 1.5px;
 		background: var(--text);
 	}
 
 	.nav-mobile {
 		display: none;
-		padding-bottom: 1rem;
-		gap: 0.35rem;
+		padding-bottom: 0.85rem;
+		gap: 0.2rem;
 	}
 
 	.mobile-link {
 		display: block;
-		padding: 0.65rem 0.9rem;
-		border-radius: 8px;
+		padding: 0.55rem 0.65rem;
+		border-radius: var(--radius-sm);
 		color: var(--text-muted);
-		font-size: 0.95rem;
+		font-size: 0.92rem;
 	}
 
 	.mobile-link.active {
 		color: var(--gold);
-		background: rgba(245, 197, 66, 0.09);
+		background: var(--bg-card);
 	}
 
 	.site-main {
@@ -301,11 +301,11 @@
 	}
 
 	.site-footer {
-		margin-top: 5rem;
+		margin-top: 4.5rem;
 		border-top: 1px solid var(--border);
-		padding: 1.75rem 0;
+		padding: 1.5rem 0;
 		color: var(--text-dim);
-		font-size: 0.85rem;
+		font-size: 0.84rem;
 	}
 
 	.footer-inner {

@@ -48,7 +48,7 @@ export const writeups: Writeup[] = [
 				heading: 'Finding the Root Cause in firewalld',
 				paragraphs: [
 					'Because the connection was dropping cleanly with no response from sshd, I checked how firewalld was handling the Tailscale network interface.',
-					"Fedora had assigned the tailscale0 interface to a dedicated tailscale firewall zone rather than the default zone, and SSH wasn't permitted in that zone."
+					"Fedora had put the tailscale0 interface into its own tailscale firewall zone instead of the default one, and SSH wasn't allowed in that zone."
 				],
 				code: {
 					label: 'Inspecting active firewalld zones',
@@ -124,16 +124,16 @@ sudo firewall-cmd --reload`
 				heading: 'Verification & Real-World Gotchas',
 				paragraphs: [
 					'I verified resolution directly with nslookup against the Fedora host, confirming normal domains like google.com resolved cleanly while ad and tracker domains like doubleclick.net returned 0.0.0.0.',
-					'Testing on real Windows and iOS clients surfaced three practical lessons that rarely show up in textbook DNS diagrams:'
+					'Testing on my actual Windows PC and iPhone turned up three gotchas that rarely come up in textbook DNS diagrams:'
 				],
 				bullets: [
-					'Alternate DNS is NOT a passive backup: OS resolvers query primary and secondary servers concurrently, so leaving a public secondary DNS leaks queries around Pi-hole.',
+					'Alternate DNS is not a passive backup: Windows and iOS query primary and secondary servers at the same time, so leaving a public secondary DNS lets queries slip past Pi-hole.',
 					'Browser DNS-over-HTTPS (DoH) and Apple iCloud Private Relay / Limit IP Address Tracking tunnel DNS over HTTPS (port 443), bypassing local port 53 filtering unless disabled on the local network.',
-					"Podman's NAT bridge plus SELinux enforcing require intentional firewall, listening-mode, and :Z volume configuration."
+					"Running behind Podman's NAT bridge with SELinux enforcing means you have to set up firewall rules, listening mode, and :Z volume labels explicitly."
 				],
 				callout: {
-					title: 'Next Up',
-					body: 'Pairing Pi-hole with Unbound for local recursive DNS with DNSSEC, plus routing mobile DNS over Tailscale when off the home LAN.'
+					title: 'Update: Unbound + Automated Backups',
+					body: 'Pi-hole now forwards allowed queries over the Podman bridge (10.88.0.1:5335) to a native Unbound resolver with DNSSEC validation (port 5335 labeled dns_port_t in SELinux). A nightly systemd timer also backs up the config with Pi-hole Teleporter and semanage export.'
 				}
 			}
 		]
@@ -172,13 +172,14 @@ sudo firewall-cmd --reload`
 				]
 			},
 			{
-				heading: 'Future Ideas',
+				heading: 'Testing on Real Fedora Logs & Next Steps',
 				paragraphs: [
-					'Version 1 is complete with file reading, parsing, validation, detection, and report export all working together. A few things I might add later:'
+					'I exported real SSH auth logs from my Fedora server using journalctl -u sshd (2,709 lines) and ran Sentinel against them. It skipped past the noisy PAM and disconnect lines and parsed all 1,000 login events cleanly.',
+					'It also flagged my own LAN and Tailscale devices for a few password typos spread across hundreds of normal logins, which made it pretty clear why tools like fail2ban and real SIEMs look at sliding time windows instead of total counts. Next up:'
 				],
 				bullets: [
-					'Test against real journalctl / auth log exports from my Fedora server',
-					'Add time-window checks (for example, flagging repeated failures within a 60-second window instead of across the whole file)'
+					'Add time-window checks (for example, flagging repeated failures within a 60-second window instead of across the whole file)',
+					'Support IPv6 source addresses and public-key SSH login events'
 				]
 			}
 		]

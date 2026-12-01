@@ -52,27 +52,26 @@
 	.copy-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.3rem 0.65rem;
-		border-radius: 7px;
-		font-size: 0.78rem;
+		gap: 0.38rem;
+		padding: 0.24rem 0.55rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.76rem;
 		color: var(--text-muted);
-		background: rgba(255, 255, 255, 0.04);
+		background: var(--bg-card);
 		border: 1px solid var(--border);
 		cursor: pointer;
 		transition:
-			color 0.18s ease,
-			border-color 0.18s ease,
-			background-color 0.18s ease;
+			color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.copy-chip:hover {
-		color: var(--gold);
+		color: var(--text);
 		border-color: var(--border-hover);
 	}
 
 	.is-copied {
-		color: #7ee787 !important;
-		border-color: rgba(126, 231, 135, 0.38) !important;
+		color: var(--green) !important;
+		border-color: var(--green) !important;
 	}
 </style>

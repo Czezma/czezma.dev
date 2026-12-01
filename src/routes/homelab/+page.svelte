@@ -14,7 +14,6 @@
 
 <section class="page-hero">
 	<div class="container">
-		<span class="eyebrow">Home Server</span>
 		<h1>Linux Homelab</h1>
 		<p>{homelab.summary}</p>
 	</div>
@@ -23,23 +22,20 @@
 <div class="container lab-stack">
 	<!-- Host Overview -->
 	<section>
-		<div class="specs-grid">
+		<dl class="specs-strip mono">
 			{#each homelab.hostSpecs as spec (spec.label)}
-				<div class="card spec-card">
-					<span class="mono spec-label">{spec.label}</span>
-					<strong class="mono spec-value">{spec.value}</strong>
+				<div class="spec-cell">
+					<dt>{spec.label}</dt>
+					<dd>{spec.value}</dd>
 				</div>
 			{/each}
-		</div>
+		</dl>
 	</section>
 
 	<!-- DNS & Container Architecture Flow -->
-	<section class="card arch-card">
-		<div class="arch-head">
-			<div>
-				<span class="eyebrow">Packet Path</span>
-				<h2>How DNS Traffic Flows</h2>
-			</div>
+	<section>
+		<div class="section-header">
+			<h2>How DNS Traffic Flows</h2>
 			<div class="arch-links mono">
 				<a href="/writeups/pihole-podman-fedora-selinux" class="section-link">
 					Read full writeup →
@@ -64,7 +60,7 @@
 
 			<span class="flow-arrow" aria-hidden="true">→</span>
 
-			<div class="flow-node flow-node-accent">
+			<div class="flow-node flow-node-host">
 				<span class="node-kicker">Fedora Host</span>
 				<strong>firewalld + SELinux</strong>
 				<span class="node-meta">Allow 53/tcp+udp · 8080/tcp</span>
@@ -81,9 +77,9 @@
 			<span class="flow-arrow" aria-hidden="true">→</span>
 
 			<div class="flow-node">
-				<span class="node-kicker">Resolution</span>
-				<strong>Block or Forward</strong>
-				<span class="node-meta">0.0.0.0 sinkhole · 1.1.1.1 / 9.9.9.9</span>
+				<span class="node-kicker">Recursive DNS</span>
+				<strong>Unbound (:5335)</strong>
+				<span class="node-meta">0.0.0.0 sinkhole · DNSSEC root lookups</span>
 			</div>
 		</div>
 	</section>
@@ -91,10 +87,7 @@
 	<!-- Services -->
 	<section>
 		<div class="section-header">
-			<div>
-				<span class="eyebrow">Services</span>
-				<h2>What's Running (and Planned)</h2>
-			</div>
+			<h2>What's Running</h2>
 		</div>
 
 		<div class="services-grid">
@@ -103,9 +96,9 @@
 					<div class="service-top">
 						<h3>{svc.name}</h3>
 						<span
-							class="tag"
-							class:tag-status={svc.status === 'Running'}
-							class:tag-wip={svc.status === 'Planned'}
+							class="status-label"
+							class:is-live={svc.status === 'Running'}
+							class:is-wip={svc.status === 'Planned'}
 						>
 							{svc.status}
 						</span>
@@ -133,10 +126,7 @@
 	<!-- Verification Screenshots -->
 	<section>
 		<div class="section-header">
-			<div>
-				<span class="eyebrow">Proof of Work</span>
-				<h2>Verification Screenshots</h2>
-			</div>
+			<h2>Verification Screenshots</h2>
 			<span class="mono hint-dim">Click to expand</span>
 		</div>
 
@@ -161,9 +151,10 @@
 
 	<!-- Lessons & Next Steps -->
 	<section class="two-col">
-		<div class="card">
-			<span class="eyebrow">Troubleshooting Notes</span>
-			<h2 class="sub-h2">What I Learned</h2>
+		<div>
+			<div class="section-header">
+				<h2>What I Learned</h2>
+			</div>
 			<div class="lessons-list">
 				{#each homelab.lessonsLearned as item (item.title)}
 					<div class="lesson">
@@ -174,9 +165,10 @@
 			</div>
 		</div>
 
-		<div class="card">
-			<span class="eyebrow">Up Next</span>
-			<h2 class="sub-h2">Homelab Roadmap</h2>
+		<div>
+			<div class="section-header">
+				<h2>Roadmap</h2>
+			</div>
 			<ul class="roadmap-list">
 				{#each homelab.roadmap as step (step)}
 					<li>{step}</li>
@@ -217,46 +209,42 @@
 	.lab-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 2.25rem;
+		gap: 2.75rem;
 	}
 
-	.specs-grid {
+	.specs-strip {
+		margin: 0;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--bg-card);
+		overflow: hidden;
 	}
 
-	.spec-card {
+	.spec-cell {
+		padding: 0.9rem 1rem;
+		border-right: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
-		padding: 1.15rem 1.25rem;
+		gap: 0.25rem;
 	}
 
-	.spec-label {
-		font-size: 0.72rem;
+	.spec-cell:last-child {
+		border-right: none;
+	}
+
+	.spec-cell dt {
+		font-size: 0.68rem;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 		color: var(--text-dim);
 	}
 
-	.spec-value {
-		font-size: 0.92rem;
+	.spec-cell dd {
+		margin: 0;
+		font-size: 0.82rem;
 		color: var(--text);
-	}
-
-	.arch-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1.35rem;
-	}
-
-	.arch-head h2 {
-		font-size: 1.45rem;
-		margin-top: 0.3rem;
 	}
 
 	.arch-links {
@@ -266,32 +254,136 @@
 	}
 
 	.hint-dim {
-		font-size: 0.78rem;
+		font-size: 0.76rem;
 		color: var(--text-dim);
+	}
+
+	.flow-diagram {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+		align-items: stretch;
+		gap: 0.6rem;
+	}
+
+	.flow-node {
+		padding: 0.9rem 1rem;
+		border-radius: var(--radius-md);
+		background: var(--bg-card);
+		border: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.flow-node-host {
+		border-color: rgba(240, 180, 41, 0.4);
+	}
+
+	.node-kicker {
+		font-size: 0.66rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--gold);
+	}
+
+	.flow-node strong {
+		font-size: 0.86rem;
+		color: var(--text);
+	}
+
+	.node-meta {
+		font-size: 0.72rem;
+		color: var(--text-muted);
+	}
+
+	.flow-arrow {
+		color: var(--text-dim);
+		font-size: 1rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.services-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.service-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.service-top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.65rem;
+	}
+
+	.service-top h3 {
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	.service-summary {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		flex: 1;
+	}
+
+	.service-meta {
+		margin: 0;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		font-size: 0.75rem;
+	}
+
+	.service-meta div {
+		display: flex;
+		flex-direction: column;
+		gap: 0.08rem;
+	}
+
+	.service-meta dt {
+		color: var(--text-dim);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		font-size: 0.66rem;
+	}
+
+	.service-meta dd {
+		margin: 0;
+		color: var(--text-muted);
 	}
 
 	.shots-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.25rem;
+		gap: 1rem;
 	}
 
 	.shot-card {
 		text-align: left;
 		cursor: pointer;
-		padding: 1rem;
+		padding: 0.85rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
+		gap: 0.75rem;
 		color: inherit;
 		font-family: inherit;
 	}
 
 	.shot-frame {
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
 		border: 1px solid var(--border);
-		background: #040407;
+		background: #07080a;
 		aspect-ratio: 16 / 10;
 	}
 
@@ -302,21 +394,68 @@
 	}
 
 	.shot-copy h3 {
-		font-size: 1.02rem;
+		font-size: 0.96rem;
+		font-weight: 600;
 	}
 
 	.shot-copy p {
-		margin-top: 0.35rem;
-		font-size: 0.88rem;
+		margin-top: 0.3rem;
+		font-size: 0.86rem;
 		color: var(--text-muted);
+	}
+
+	.two-col {
+		display: grid;
+		grid-template-columns: 1.3fr 0.7fr;
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.lessons-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.lesson {
+		padding: 0.9rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.lesson:first-child {
+		padding-top: 0;
+	}
+
+	.lesson h3 {
+		font-size: 0.96rem;
+		font-weight: 600;
+		margin-bottom: 0.25rem;
+	}
+
+	.lesson p {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		line-height: 1.62;
+	}
+
+	.roadmap-list {
+		margin: 0;
+		padding-left: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	.roadmap-list li::marker {
+		color: var(--gold);
 	}
 
 	.lightbox {
 		position: fixed;
 		inset: 0;
 		z-index: 90;
-		background: rgba(2, 2, 5, 0.86);
-		backdrop-filter: blur(8px);
+		background: rgba(5, 6, 8, 0.88);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -324,15 +463,15 @@
 	}
 
 	.lightbox-inner {
-		max-width: 1000px;
+		max-width: 960px;
 		width: 100%;
-		background: #0c0c13;
-		border: 1px solid var(--border);
-		border-radius: 16px;
-		padding: 1.2rem;
+		background: var(--bg-card);
+		border: 1px solid var(--border-hover);
+		border-radius: var(--radius-lg);
+		padding: 1rem 1.15rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
+		gap: 0.8rem;
 	}
 
 	.lightbox-top {
@@ -343,171 +482,39 @@
 	}
 
 	.close-lb {
-		padding: 0.38rem 0.75rem;
-		font-size: 0.78rem;
+		padding: 0.35rem 0.7rem;
+		font-size: 0.76rem;
 	}
 
 	.lightbox-img {
 		width: 100%;
 		max-height: 72vh;
 		object-fit: contain;
-		border-radius: 10px;
-		background: #040407;
+		border-radius: var(--radius-sm);
+		background: #07080a;
 		border: 1px solid var(--border);
 	}
 
 	.lightbox-caption {
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 		color: var(--text-muted);
 	}
 
-	.flow-diagram {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.flow-node {
-		padding: 1rem;
-		border-radius: 12px;
-		background: rgba(7, 7, 11, 0.72);
-		border: 1px solid var(--border);
-		display: flex;
-		flex-direction: column;
-		gap: 0.28rem;
-	}
-
-	.flow-node-accent {
-		border-color: rgba(245, 197, 66, 0.35);
-		background: linear-gradient(135deg, rgba(245, 197, 66, 0.07), rgba(155, 31, 169, 0.07));
-	}
-
-	.node-kicker {
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--gold);
-	}
-
-	.flow-node strong {
-		font-size: 0.9rem;
-		color: var(--text);
-	}
-
-	.node-meta {
-		font-size: 0.74rem;
-		color: var(--text-muted);
-	}
-
-	.flow-arrow {
-		color: var(--crimson);
-		font-size: 1.2rem;
-		text-align: center;
-	}
-
-	.services-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.15rem;
-	}
-
-	.service-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-	}
-
-	.service-top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-
-	.service-top h3 {
-		font-size: 1.12rem;
-	}
-
-	.service-summary {
-		color: var(--text-muted);
-		font-size: 0.92rem;
-		flex: 1;
-	}
-
-	.service-meta {
-		margin: 0;
-		padding-top: 0.85rem;
-		border-top: 1px solid var(--border);
-		display: flex;
-		flex-direction: column;
-		gap: 0.45rem;
-		font-size: 0.76rem;
-	}
-
-	.service-meta div {
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
-	}
-
-	.service-meta dt {
-		color: var(--text-dim);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		font-size: 0.68rem;
-	}
-
-	.service-meta dd {
-		margin: 0;
-		color: var(--text-muted);
-	}
-
-	.two-col {
-		display: grid;
-		grid-template-columns: 1.25fr 0.75fr;
-		gap: 1.25rem;
-	}
-
-	.sub-h2 {
-		font-size: 1.35rem;
-		margin-top: 0.35rem;
-		margin-bottom: 1.15rem;
-	}
-
-	.lessons-list {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-
-	.lesson h3 {
-		font-size: 1rem;
-		margin-bottom: 0.25rem;
-	}
-
-	.lesson p {
-		color: var(--text-muted);
-		font-size: 0.93rem;
-	}
-
-	.roadmap-list {
-		margin: 0;
-		padding-left: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.7rem;
-		color: var(--text-muted);
-		font-size: 0.94rem;
-	}
-
-	.roadmap-list li::marker {
-		color: var(--gold);
-	}
-
-	@media (max-width: 960px) {
-		.specs-grid {
+	@media (max-width: 860px) {
+		.specs-strip {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.spec-cell {
+			border-bottom: 1px solid var(--border);
+		}
+
+		.spec-cell:nth-child(2n) {
+			border-right: none;
+		}
+
+		.spec-cell:nth-last-child(-n + 2) {
+			border-bottom: none;
 		}
 
 		.flow-diagram {
@@ -526,8 +533,16 @@
 	}
 
 	@media (max-width: 540px) {
-		.specs-grid {
+		.specs-strip {
 			grid-template-columns: 1fr;
+		}
+
+		.spec-cell {
+			border-right: none;
+		}
+
+		.spec-cell:nth-last-child(2) {
+			border-bottom: 1px solid var(--border);
 		}
 	}
 </style>

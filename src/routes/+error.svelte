@@ -13,8 +13,8 @@
 <section class="error-wrap">
 	<div class="container error-grid">
 		<div class="error-copy">
-			<span class="eyebrow">HTTP {statusCode}</span>
-			<h1 class="error-code gradient-text">{statusCode}</h1>
+			<span class="error-kicker mono">HTTP {statusCode}</span>
+			<h1 class="error-code mono">{statusCode}</h1>
 			<h2 class="error-title">
 				{#if isNotFound}
 					Looks like this route flew off the radar.
@@ -47,13 +47,12 @@
 		</div>
 
 		<div class="error-art" aria-hidden="true">
-			<div class="error-glow"></div>
 			<img
 				src="/images/tails-404.png"
 				alt=""
 				class="tails-404-img"
-				width="420"
-				height="420"
+				width="380"
+				height="380"
 			/>
 		</div>
 	</div>
@@ -61,43 +60,50 @@
 
 <style>
 	.error-wrap {
-		padding: clamp(3rem, 8vw, 5.5rem) 0;
+		padding: clamp(2.75rem, 7vw, 4.75rem) 0;
 	}
 
 	.error-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
 		align-items: center;
 		gap: 2.5rem;
 	}
 
+	.error-kicker {
+		font-size: 0.78rem;
+		color: var(--gold);
+	}
+
 	.error-code {
-		font-size: clamp(4rem, 11vw, 6.75rem);
-		line-height: 0.95;
+		font-size: clamp(3.5rem, 10vw, 5.5rem);
+		line-height: 1;
 		margin-top: 0.35rem;
+		color: var(--text);
 	}
 
 	.error-title {
 		margin-top: 0.75rem;
-		font-size: clamp(1.35rem, 3vw, 1.85rem);
+		font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+		font-weight: 600;
 	}
 
 	.error-desc {
-		margin-top: 0.75rem;
+		margin-top: 0.7rem;
 		color: var(--text-muted);
 		max-width: 50ch;
 	}
 
 	.terminal-box {
-		margin-top: 1.5rem;
-		padding: 0.95rem 1.1rem;
-		border-radius: 12px;
-		background: rgba(12, 12, 19, 0.9);
+		margin-top: 1.4rem;
+		padding: 0.9rem 1.05rem;
+		border-radius: var(--radius-md);
+		background: var(--bg-card);
 		border: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
-		font-size: 0.82rem;
+		gap: 0.3rem;
+		font-size: 0.8rem;
 		color: var(--text-muted);
 		overflow-x: auto;
 	}
@@ -116,14 +122,13 @@
 	}
 
 	.error-actions {
-		margin-top: 1.75rem;
+		margin-top: 1.6rem;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.65rem;
+		gap: 0.55rem;
 	}
 
 	.error-art {
-		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -131,27 +136,9 @@
 		user-select: none;
 	}
 
-	.error-glow {
-		position: absolute;
-		width: 70%;
-		height: 70%;
-		border-radius: 50%;
-		background: radial-gradient(
-			circle,
-			rgba(245, 197, 66, 0.055) 0%,
-			rgba(220, 74, 52, 0.04) 48%,
-			rgba(155, 31, 169, 0.045) 76%,
-			transparent 100%
-		);
-		filter: blur(44px);
-	}
-
 	.tails-404-img {
-		position: relative;
-		z-index: 1;
-		width: min(100%, 410px);
+		width: min(100%, 360px);
 		height: auto;
-		opacity: 0.98;
 	}
 
 	@media (max-width: 860px) {
@@ -164,7 +151,7 @@
 		}
 
 		.tails-404-img {
-			width: min(72%, 270px);
+			width: min(68%, 250px);
 		}
 	}
 </style>

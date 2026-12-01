@@ -27,7 +27,6 @@
 
 <section class="page-hero">
 	<div class="container">
-		<span class="eyebrow">Notes</span>
 		<h1>Writeups</h1>
 		<p>
 			Notes from setting up my Fedora home server, troubleshooting firewalld and SELinux, and
@@ -53,27 +52,19 @@
 
 <section class="container">
 	{#if filtered.length === 0}
-		<div class="card empty-state mono">No writeups in this category yet. Check back soon.</div>
+		<div class="empty-state mono">No writeups in this category yet. Check back soon.</div>
 	{:else}
 		<div class="writeups-list">
 			{#each filtered as post (post.slug)}
-				<a href="/writeups/{post.slug}" class="card card-interactive writeup-card">
+				<a href="/writeups/{post.slug}" class="writeup-entry">
 					<div class="meta-row mono">
-						<span class="tag tag-accent">{post.category}</span>
+						<span class="cat-label">{post.category}</span>
 						<span class="meta-dim">{post.date} · {post.readTime}</span>
 					</div>
 
 					<h2>{post.title}</h2>
 					<p class="summary">{post.summary}</p>
-
-					<div class="bottom-row">
-						<div class="tag-row">
-							{#each post.tags as tag (tag)}
-								<span class="tag">{tag}</span>
-							{/each}
-						</div>
-						<span class="mono read-more">Read writeup →</span>
-					</div>
+					<p class="tags-line mono">{post.tags.join(' · ')}</p>
 				</a>
 			{/each}
 		</div>
@@ -81,48 +72,21 @@
 </section>
 
 <style>
-	.filter-bar {
-		margin-top: 1.6rem;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.filter-btn {
-		padding: 0.45rem 0.9rem;
-		border-radius: 9px;
-		font-size: 0.82rem;
-		color: var(--text-muted);
-		background: rgba(255, 255, 255, 0.035);
-		border: 1px solid var(--border);
-		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease,
-			background-color 0.18s ease;
-	}
-
-	.filter-btn:hover {
-		color: var(--text);
-		border-color: var(--border-hover);
-	}
-
-	.filter-btn.active {
-		color: var(--gold);
-		background: rgba(245, 197, 66, 0.11);
-		border-color: rgba(245, 197, 66, 0.35);
-	}
-
 	.writeups-list {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
 	}
 
-	.writeup-card {
+	.writeup-entry {
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
-		gap: 0.85rem;
+		gap: 0.55rem;
+	}
+
+	.writeup-entry:first-child {
+		padding-top: 0;
 	}
 
 	.meta-row {
@@ -130,41 +94,42 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
-		font-size: 0.78rem;
+		font-size: 0.76rem;
+	}
+
+	.cat-label {
+		color: var(--gold);
 	}
 
 	.meta-dim {
 		color: var(--text-dim);
 	}
 
-	.writeup-card h2 {
-		font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+	.writeup-entry h2 {
+		font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+		font-weight: 600;
+		transition: color 0.15s ease;
+	}
+
+	.writeup-entry:hover h2 {
+		color: var(--gold);
 	}
 
 	.summary {
 		color: var(--text-muted);
-		max-width: 76ch;
-		font-size: 0.96rem;
+		max-width: 74ch;
+		font-size: 0.94rem;
 	}
 
-	.bottom-row {
-		margin-top: 0.25rem;
-		padding-top: 0.9rem;
-		border-top: 1px solid var(--border);
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.85rem;
-	}
-
-	.read-more {
-		font-size: 0.82rem;
-		color: var(--gold);
+	.tags-line {
+		margin-top: 0.2rem;
+		font-size: 0.75rem;
+		color: var(--text-dim);
 	}
 
 	.empty-state {
 		color: var(--text-muted);
 		font-size: 0.88rem;
+		padding: 1.5rem 0;
 	}
 </style>
