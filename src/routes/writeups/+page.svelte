@@ -30,7 +30,7 @@
 		<h1>Writeups</h1>
 		<p>
 			Notes from setting up my Fedora home server, troubleshooting firewalld and SELinux, and
-			building my C++ log analyzer.
+			building my C++ networking and security tools.
 		</p>
 
 		<div class="filter-bar" role="tablist" aria-label="Filter writeups by topic">

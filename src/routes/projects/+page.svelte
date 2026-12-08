@@ -76,6 +76,9 @@
 								GitHub ↗
 							</a>
 						{/if}
+						{#if project.writeupSlug}
+							<a href="/writeups/{project.writeupSlug}" class="btn btn-secondary">Writeup →</a>
+						{/if}
 						{#if project.category === 'homelab'}
 							<a href="/homelab" class="btn btn-secondary">Homelab →</a>
 						{/if}

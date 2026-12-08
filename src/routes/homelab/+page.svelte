@@ -54,7 +54,7 @@
 		<div class="flow-diagram mono" aria-label="Homelab DNS packet flow">
 			<div class="flow-node">
 				<span class="node-kicker">LAN Clients</span>
-				<strong>PC & iPhone</strong>
+				<strong>6 Windows & iOS Devices</strong>
 				<span class="node-meta">Static Host DNS · DoH off</span>
 			</div>
 

@@ -12,6 +12,7 @@ export interface Project {
 	highlights: string[];
 	repoUrl?: string;
 	liveUrl?: string;
+	writeupSlug?: string;
 	featured?: boolean;
 	showOnResume?: boolean;
 }
@@ -96,11 +97,11 @@ export const certifications: Certification[] = [
 export const skills = [
 	{
 		group: 'Operating Systems',
-		items: ['Fedora Linux', 'Ubuntu Linux', 'Windows 11']
+		items: ['Windows 11', 'Fedora Linux', 'Ubuntu Linux']
 	},
 	{
 		group: 'Networking',
-		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3']
+		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3', 'Network Troubleshooting']
 	},
 	{
 		group: 'Tools & Security',
@@ -108,11 +109,30 @@ export const skills = [
 	},
 	{
 		group: 'Programming & Hardware',
-		items: ['C++', 'Python', 'Git', 'PC Assembly', 'Hardware Troubleshooting']
+		items: ['C++ (C++17, Winsock2)', 'Git / GitHub', 'PC Assembly', 'Component Replacement', 'Hardware Troubleshooting']
 	}
 ];
 
 export const projects: Project[] = [
+	{
+		slug: 'beacon-tcp-network-monitor',
+		name: 'Beacon (TCP Network Latency & Packet Loss Monitor)',
+		tagline: 'Windows C++17 CLI that measures latency, jitter, and packet loss using non-blocking Winsock2 TCP probes.',
+		outcome: 'Logs multi-target TCP bursts to CSV and generates automated morning vs. evening diagnostic reports to isolate intermittent ISP issues.',
+		description:
+			'Started after I logged 24 hours of connection data to prove intermittent evening packet loss to my ISP, which helped their NOC track down and fix an overloaded route. After that worked, I built my own C++17 version from scratch using non-blocking Winsock2 TCP probes so it avoids ICMP rate-limiting, logs bursts to CSV, and exports morning vs. evening summary reports.',
+		category: 'cyber',
+		status: 'Complete',
+		stack: ['C++17', 'Winsock2', 'TCP/IP', 'CLI', 'CSV', 'Git'],
+		highlights: [
+			'Split into separate C++17 modules (prober, stats, logger, report_generator, utilities) using non-blocking Winsock2 sockets, select(), and SO_ERROR checks with a 1000 ms timeout to avoid blocking stalls and ICMP rate-limiting',
+			'Sends 20-probe TCP bursts across Cloudflare (1.1.1.1:443), Google (8.8.8.8:443), and the local gateway (192.168.1.1:80) timed with std::chrono::steady_clock, calculating packet loss %, min/avg/max RTT, and mean consecutive ping-to-ping jitter',
+			'Appends per-cycle CSV logs during scheduled runs and generates formatted terminal and _report.txt summaries comparing morning (06:00-11:59) vs. evening (18:00-23:59) WAN performance'
+		],
+		repoUrl: 'https://github.com/Czezma/Beacon',
+		writeupSlug: 'beacon-cpp-tcp-network-monitor',
+		featured: true
+	},
 	{
 		slug: 'sentinel-auth-log-analyzer',
 		name: 'Sentinel (AuthLogAnalyzer)',
@@ -125,44 +145,46 @@ export const projects: Project[] = [
 		stack: ['C++17', 'Linux Auth Logs', 'CLI', 'Git'],
 		highlights: [
 			'Split into separate C++17 modules: log_reader, log_parser, log_analyzer, report_generator, and utilities',
-			'Validates IPv4 octets and TCP ports (1–65535), then tracks per-IP logins with unordered_map and set to catch brute-force and multi-username attempts',
-			'Tested against real Fedora journalctl SSH logs (parsed 1,000 auth events out of 2,709 lines) and exports formatted reports to the terminal or a .txt file via std::ostream'
+			'Validates IPv4 octets and TCP ports (1–65535) and skips malformed lines, tracking per-IP logins with unordered_map and set to catch brute-force and multi-username attempts against configurable thresholds',
+			'Tested against real Fedora journalctl SSH logs (parsed 1,000 auth events out of 2,709 lines) and exports structured .txt triage reports via std::ostream'
 		],
 		repoUrl: 'https://github.com/Czezma/AuthLogAnalyzer',
+		writeupSlug: 'sentinel-cpp-auth-log-analyzer',
 		featured: true
 	},
 	{
 		slug: 'pihole-homelab',
 		name: 'Pi-hole + Unbound Recursive DNS (Podman + Fedora)',
 		tagline: 'Pi-hole v6 in Podman paired with native Unbound (DNSSEC) and automated systemd backups.',
-		outcome: 'Blocks ads and resolves DNS recursively with DNSSEC validation on my PC and iPhone without changing household router DNS.',
+		outcome: 'Filters ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked) across 6 Windows and iOS endpoints without changing household router DNS.',
 		description:
 			"I wanted ad blocking and local recursive DNS on my own devices without changing the router's DNS for everyone else in the house, so I paired Pi-hole v6 inside Podman with a native Unbound resolver and nightly systemd backups on my Fedora server.",
 		category: 'homelab',
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'Unbound', 'DNSSEC', 'SELinux', 'firewalld', 'systemd'],
 		highlights: [
-			'Runs Pi-hole inside a Podman container with SELinux :Z volume labels, firewalld allowlists, and podman-restart.service for clean boot ordering',
-			'Paired Pi-hole with native Unbound on port 5335 (labeled dns_port_t in SELinux) for local recursive lookups and DNSSEC validation, verified with dig',
+			'Deployed Pi-hole v6 inside a Podman container on Fedora Linux with a router-reserved static IP, SELinux :Z volume labels, firewalld rules, and podman-restart.service, filtering ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked)',
+			'Configured 6 Windows and iOS endpoints with manual single-server DNS to route queries through Pi-hole without changing household router defaults, backed by native Unbound on port 5335 (dns_port_t in SELinux) for DNSSEC recursive lookups',
 			'Set up nightly backups with a systemd timer and bash script that archives Pi-hole Teleporter exports, Unbound configs, firewalld zones, and semanage rules (14-day retention)'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
+		writeupSlug: 'pihole-podman-fedora-selinux',
 		featured: true
 	},
 	{
 		slug: 'fedora-homelab-admin',
 		name: 'Fedora Home Server & Bots',
-		tagline: 'Repurposed gaming PC running Fedora, local LLMs, systemd bots, and Tailscale.',
-		outcome: 'Runs my Discord bots and local LLMs in the background, with SSH only reachable over Tailscale.',
+		tagline: 'Repurposed gaming PC running Fedora, local LLMs, 4 systemd Discord bots, and Tailscale.',
+		outcome: 'Runs 4 Python Discord bots and local LLMs as persistent systemd services, with SSH only reachable over Tailscale.',
 		description:
-			'An old gaming PC I bought from a friend to use as a home server, upgraded with a better GPU to run larger local LLMs. It runs a few private Discord bots (music and group chat bots) as systemd services, managed over SSH and Tailscale.',
+			'An old gaming PC I bought from a friend to use as a home server, upgraded with a better GPU to run larger local LLMs. It runs 4 Python Discord bots (music and group chat bots) as systemd services with automatic restart on failure, managed over SSH and Tailscale.',
 		category: 'homelab',
 		status: 'Deployed',
 		stack: ['Fedora Linux', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Local LLMs'],
 		highlights: [
-			'Upgraded the GPU on an old gaming PC so it could handle bigger local LLMs',
-			'Runs private Discord bots as persistent systemd services and checks logs with journalctl',
-			'Managed remotely over SSH and Tailscale (including iOS Shortcuts) with firewalld zone rules'
+			'Runs 4 Python Discord bots as persistent systemd services with automatic restart on failure, checking logs and diagnosing faults with journalctl',
+			'Managed remotely over SSH and Tailscale VPN (including iOS Shortcuts) with firewalld zone rules so no public ports are exposed',
+			'Upgraded the GPU on an old gaming PC so it could handle bigger local LLMs alongside homelab services'
 		],
 		featured: true
 	}
@@ -172,7 +194,7 @@ export const homelab = {
 	summary:
 		'I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU for larger local LLMs. I picked Fedora for its CLI/GUI balance and faster release cadence compared to Ubuntu, and use it to host Pi-hole, private Discord bots, and networking experiments.',
 	hostSpecs: [
-		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU): GTX 1070 -> RTX 3070' },
+		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU)' },
 		{ label: 'Host OS', value: 'Fedora Linux' },
 		{ label: 'Remote Access', value: 'SSH + Tailscale VPN' },
 		{ label: 'Security', value: 'SELinux Enforcing · firewalld Zones' }
@@ -185,7 +207,7 @@ export const homelab = {
 			security: 'SELinux :Z mount · firewalld allowlist · hashed password',
 			status: 'Running',
 			summary:
-				'Blocks ad and tracker domains inside a Podman container and forwards allowed DNS queries across the Podman bridge to local Unbound.'
+				'Filters ~45,500 daily DNS queries across 6 Windows and iOS endpoints against 1,570,000+ blocklisted domains (24.4% blocked) inside Podman, forwarding allowed queries across the bridge to local Unbound.'
 		},
 		{
 			name: 'Unbound Recursive DNS (DNSSEC)',
@@ -212,7 +234,7 @@ export const homelab = {
 			security: 'CLI-managed · checked via journalctl',
 			status: 'Running',
 			summary:
-				'A few private Discord bots (music and group chat bots backed by local LLMs) kept running in the background with systemd.'
+				'4 Python Discord bots (music and group chat bots backed by local LLMs) running as persistent systemd services with automatic restart on failure.'
 		},
 		{
 			name: 'Tailscale + SSH Management',
@@ -310,9 +332,4 @@ export const experience: ExperienceEntry[] = [
 			'Processed high-volume POS transactions with consistent register accuracy while keeping inventory restocked to store standards and deadlines.'
 		]
 	}
-];
-
-export const troubleshootingHighlights = [
-	'Diagnosed and resolved wired and wireless network issues (Windows DHCP/APIPA, Wi-Fi extenders, and packet loss/jitter) using ipconfig, subnet checks, and bypassing the router to isolate ISP vs. local equipment issues.',
-	'Performed desktop hardware upgrades and component replacements (GPUs, RAM, NVMe SSDs, cooling), verifying POST, BIOS recognition, and system stability after installation.'
 ];

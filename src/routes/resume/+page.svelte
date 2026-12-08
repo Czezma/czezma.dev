@@ -6,8 +6,7 @@
 		experience,
 		projects,
 		site,
-		skills,
-		troubleshootingHighlights
+		skills
 	} from '#lib/data/site.ts';
 
 	const resumeProjects = projects.filter((p) => p.showOnResume !== false);
@@ -169,20 +168,6 @@
 					</ul>
 				</div>
 			{/each}
-
-			<div class="entry-row">
-				<div class="entry-top">
-					<div>
-						<h3>Networking & Technical Troubleshooting</h3>
-						<p class="entry-sub mono">DHCP / APIPA · Wi-Fi Troubleshooting · Desktop Hardware</p>
-					</div>
-				</div>
-				<ul class="bullet-list">
-					{#each troubleshootingHighlights as item (item)}
-						<li>{item}</li>
-					{/each}
-				</ul>
-			</div>
 		</div>
 	</section>
 

@@ -122,6 +122,9 @@
 							{#if project.repoUrl}
 								<a href={project.repoUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
 							{/if}
+							{#if project.writeupSlug}
+								<a href="/writeups/{project.writeupSlug}">Writeup →</a>
+							{/if}
 							{#if project.category === 'homelab'}
 								<a href="/homelab">Homelab →</a>
 							{/if}

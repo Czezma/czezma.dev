@@ -23,7 +23,7 @@
 
 	const ogUrl = $derived(`https://${site.domain}${page.url.pathname}`);
 	const ogImage = `https://${site.domain}/images/og-card.png`;
-	const ogDescription = `${site.name} (${site.handle}): ${site.role}. CompTIA Network+, Fedora Linux homelab, C++ security projects, and resume.`;
+	const ogDescription = `${site.name} (${site.handle}): ${site.role}. CompTIA Network+, Fedora Linux homelab, C++ networking & security projects, and resume.`;
 </script>
 
 <svelte:head>

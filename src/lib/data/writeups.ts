@@ -28,6 +28,106 @@ export interface Writeup {
 
 export const writeups: Writeup[] = [
 	{
+		slug: 'beacon-cpp-tcp-network-monitor',
+		title: 'Building Beacon: A C++17 TCP Latency & Packet Loss Monitor with Winsock2',
+		date: '2026',
+		readTime: '5 min read',
+		category: 'networking',
+		summary:
+			'How tracking down intermittent evening packet loss with my ISP led me to build Beacon, a Windows C++17 CLI that uses non-blocking Winsock2 sockets, select(), and CSV reporting to measure TCP latency, jitter, and packet loss.',
+		tags: ['C++17', 'Winsock2', 'TCP/IP', 'Networking', 'Diagnostics'],
+		repoUrl: 'https://github.com/Czezma/Beacon',
+		sections: [
+			{
+				heading: 'Why I Built Beacon',
+				paragraphs: [
+					'Beacon grew out of troubleshooting intermittent evening packet loss and jitter on my home internet connection that daytime technician speed tests kept missing.',
+					'I logged 24 hours of diagnostic data and sent it over to my ISP\'s NOC, and they tracked it down to an overloaded route and switched us over, which fixed the issue. After that worked, I wanted to build my own version from scratch in C++17 to learn Windows socket programming and precision timing while making a tool I could actually use.'
+				]
+			},
+			{
+				heading: 'Why TCP Instead of ICMP?',
+				paragraphs: [
+					'The main design choice clicked from Network+ while I was gathering that 24-hour data for my ISP. Routers and ISPs often deprioritize or rate-limit ICMP ping, so relying only on ICMP can give misleading latency and packet loss results. Timing a TCP connect() handshake (SYN to SYN-ACK) sends traffic over the same data path as normal connections.',
+					'Every cycle, Beacon probes Cloudflare (1.1.1.1:443) and Google (8.8.8.8:443) alongside my local gateway (192.168.1.1:80). I used HTTP port 80 for the local gateway instead of 443 because consumer routers rarely bind HTTPS on private LAN IPs to avoid self-signed cert issues. Logging the gateway right next to the WAN targets makes it easy to tell if packet loss is happening on my home network or out on the ISP side.'
+				],
+				callout: {
+					title: 'Tradeoff',
+					body: 'TCP probing works well for public endpoints and the local gateway, but it cannot probe intermediate ISP router hops since HTTP (80) and HTTPS (443) are closed to customers on those hops.'
+				}
+			},
+			{
+				heading: 'Learning Non-Blocking Winsock2 & select()',
+				paragraphs: [
+					'Building this meant spending a lot of time in Microsoft Learn figuring out Winsock2 and its older C-style socket syntax (WSAStartup, sockaddr_in, htons, inet_pton, and fd_set). A normal blocking connect() stalls for roughly 21 seconds on Windows when a packet drops, which would throw off a monitoring loop.',
+					'To avoid that stall, prober.cpp puts each socket into non-blocking mode with ioctlsocket(sock, FIONBIO, &nonBlocking), expects WSAEWOULDBLOCK while the handshake is running, and waits on it with select() using a 1000 ms timeout. Setting the cutoff at 1000 ms avoids the 21-second hang and cuts off right before Windows\' ~1-second TCP SYN retry can mask single-packet loss. If select() marks the socket writable, getsockopt() with SO_ERROR checks that the handshake actually succeeded (soError == 0), and std::chrono::steady_clock calculates the RTT.'
+				],
+				code: {
+					label: 'Non-blocking TCP handshake timing (prober.cpp)',
+					content: `u_long nonBlocking = 1;
+ioctlsocket(sock, FIONBIO, &nonBlocking);
+
+auto start = std::chrono::steady_clock::now();
+int result = connect(sock, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+
+if (result != 0 && WSAGetLastError() == WSAEWOULDBLOCK) {
+    fd_set writeSet, exceptSet;
+    TIMEVAL timeVal{ timeoutMs / 1000, (timeoutMs % 1000) * 1000 };
+    FD_ZERO(&writeSet); FD_ZERO(&exceptSet);
+    FD_SET(sock, &writeSet); FD_SET(sock, &exceptSet);
+
+    if (select(0, nullptr, &writeSet, &exceptSet, &timeVal) > 0 && FD_ISSET(sock, &writeSet)) {
+        int soError = 0, optLen = sizeof(soError);
+        if (getsockopt(sock, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&soError), &optLen) == 0 && soError == 0) {
+            auto end = std::chrono::steady_clock::now();
+            return std::chrono::duration<double, std::milli>(end - start).count();
+        }
+    }
+}`
+				}
+			},
+			{
+				heading: 'How It\'s Structured & Design Choices',
+				paragraphs: [
+					'Just like Sentinel, I split Beacon into separate C++17 modules instead of cramming everything into main.cpp: prober -> stats -> logger -> report_generator -> main, plus a utilities module for input validation and std::ostream formatting.',
+					'Each target gets a burst of 20 TCP probes spaced 250 ms apart to avoid SYN rate-limits, and each cycle appends straight to CSV so data survives if a long run gets interrupted:'
+				],
+				bullets: [
+					'stats.cpp filters valid RTT samples (using -1.0 as a sentinel value when a target is unreachable) and calculates packet loss %, min/avg/max RTT, and jitter using mean consecutive ping-to-ping difference. I picked that over RFC 3550 because RFC 3550\'s 1/16 smoothing factor under-reports jitter on short 20-probe bursts',
+					'logger.cpp writes one row per target per burst (timestamp, hour, target, ip, port, loss_pct, min_ms, avg_ms, max_ms, jitter_ms) with a shared cycle timestamp and a separate hour column so reports can separate morning and evening traffic without reparsing date strings',
+					'report_generator.cpp parses Beacon CSV logs (skipping corrupted rows with try/catch), groups per-target stats with std::unordered_map, compares Morning WAN (06:00-11:59) vs. Evening WAN (18:00-23:59) while excluding LocalGateway, and writes the report to both the terminal and a _report.txt file',
+					'main.cpp gives an interactive CLI menu to run scheduled live monitoring (custom duration in minutes and interval in seconds) or generate a summary report from any existing CSV log'
+				],
+				code: {
+					label: 'Standalone build & sample summary report output',
+					content: `g++ -std=c++17 -O2 -static *.cpp -lws2_32 -o beacon.exe
+
+===============================================================================================
+                              BEACON - DIAGNOSTIC SUMMARY REPORT
+===============================================================================================
+PER-TARGET SUMMARY
+LocalGateway  (192.168.1.1) | Bursts: 12 | Loss Events: 0 | Avg Loss: 0.00% | Peak Loss: 0.00%
+                            | Min:  3.63 ms | Avg: 12.45 ms | Peak Max:  31.74 ms | Avg Jit:  8.98 ms
+Google        (8.8.8.8)     | Bursts: 12 | Loss Events: 0 | Avg Loss: 0.00% | Peak Loss: 0.00%
+                            | Min: 11.45 ms | Avg: 25.91 ms | Peak Max:  92.88 ms | Avg Jit: 15.28 ms
+Cloudflare    (1.1.1.1)     | Bursts: 12 | Loss Events: 0 | Avg Loss: 0.00% | Peak Loss: 0.00%
+                            | Min: 11.14 ms | Avg: 31.73 ms | Peak Max: 172.27 ms | Avg Jit: 19.71 ms`
+				}
+			},
+			{
+				heading: 'Limitations & Next Steps',
+				paragraphs: [
+					'Beacon v1.0 works on Windows for IPv4 monitoring, and I kept all the Winsock2 code isolated in prober.cpp so adding Linux/POSIX support later won\'t require rewriting the rest of the program. Next up:'
+				],
+				bullets: [
+					'Cross-platform Linux/POSIX socket support alongside Winsock2',
+					'Custom target lists via CLI flags or a config file instead of hardcoded defaults in main.cpp',
+					'Concurrent multi-target probing with std::thread instead of probing targets one after another'
+				]
+			}
+		]
+	},
+	{
 		slug: 'fedora-tailscale-firewalld-ssh',
 		title: 'Fixing Dropped SSH Over Tailscale on Fedora (firewalld Zones)',
 		date: '2026',
