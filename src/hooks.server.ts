@@ -1,7 +1,8 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { renderTerminalRoute } from '#lib/server/terminal.ts';
 
-const CLI_UA_RE = /^(?:curl|wget|httpie|xh|fetch|libcurl|powershell|windowspowershell)\b/i;
+const CLI_UA_RE =
+	/^(?:curl|wget|httpie|xh|fetch|libcurl)\b|\b(?:WindowsPowerShell|PowerShell)\//i;
 
 const STATIC_EXT_RE =
 	/\.(?:css|js|mjs|map|json|xml|txt|ico|png|jpe?g|gif|webp|svg|woff2?|ttf|eot|pdf|mp4|webm|wasm)$/i;
