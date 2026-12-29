@@ -101,7 +101,7 @@ export const skills = [
 	},
 	{
 		group: 'Networking',
-		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3', 'Network Troubleshooting']
+		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'VRRP (Keepalived)', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3', 'Network Troubleshooting']
 	},
 	{
 		group: 'Tools & Security',
@@ -154,17 +154,17 @@ export const projects: Project[] = [
 	},
 	{
 		slug: 'pihole-homelab',
-		name: 'Pi-hole + Unbound Recursive DNS (Podman + Fedora)',
-		tagline: 'Pi-hole v6 in Podman paired with native Unbound (DNSSEC) and automated systemd backups.',
-		outcome: 'Filters ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked) across 6 Windows and iOS endpoints without changing household router DNS.',
+		name: 'High-Availability DNS & Network Filtering (Pi-hole v6 + Unbound + Keepalived)',
+		tagline: 'Containerized Pi-hole v6 + Unbound (DNSSEC) with Keepalived VRRP failover and automated systemd backups.',
+		outcome: 'Filters ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked) with active/passive VRRP Virtual IP failover across two nodes.',
 		description:
-			"I wanted ad blocking and local recursive DNS on my own devices without changing the router's DNS for everyone else in the house, so I paired Pi-hole v6 inside Podman with a native Unbound resolver and nightly systemd backups on my Fedora server.",
+			"I wanted ad blocking and local recursive DNS on my own devices without changing the router's DNS for everyone else in the house, so I paired Pi-hole v6 inside Podman with a native Unbound resolver, Keepalived VRRP failover across two nodes, and nightly systemd backups on my Fedora server.",
 		category: 'homelab',
 		status: 'Deployed',
-		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'Unbound', 'DNSSEC', 'SELinux', 'firewalld', 'systemd'],
+		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'Unbound', 'Keepalived (VRRP)', 'DNSSEC', 'SELinux', 'firewalld', 'systemd'],
 		highlights: [
-			'Deployed Pi-hole v6 inside a Podman container on Fedora Linux with a router-reserved static IP, SELinux :Z volume labels, firewalld rules, and podman-restart.service, filtering ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked)',
-			'Configured 6 Windows and iOS endpoints with manual single-server DNS to route queries through Pi-hole without changing household router defaults, backed by native Unbound on port 5335 (dns_port_t in SELinux) for DNSSEC recursive lookups',
+			'Deployed containerized Pi-hole v6 paired with an Unbound recursive resolver on Fedora Linux behind firewalld and SELinux rules, filtering ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked) with automatic reboot recovery',
+			'Engineered active/passive DNS failover using Keepalived (VRRP Virtual IP) with automated health-check scripts across two nodes, maintaining uninterrupted DNS resolution for LAN endpoints during server reboots or maintenance',
 			'Set up nightly backups with a systemd timer and bash script that archives Pi-hole Teleporter exports, Unbound configs, firewalld zones, and semanage rules (14-day retention)'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
@@ -173,17 +173,17 @@ export const projects: Project[] = [
 	},
 	{
 		slug: 'fedora-homelab-admin',
-		name: 'Fedora Home Server & Bots',
-		tagline: 'Repurposed gaming PC running Fedora, local LLMs, 4 systemd Discord bots, and Tailscale.',
-		outcome: 'Runs 4 Python Discord bots and local LLMs as persistent systemd services, with SSH only reachable over Tailscale.',
+		name: 'Linux Homelab & Server Administration',
+		tagline: 'Repurposed gaming PC running Fedora Linux, containerized/systemd services, local LLMs, and Tailscale.',
+		outcome: 'Operates containerized and background Linux services via Podman and systemd with automatic restart on failure, managed over key-authenticated SSH and Tailscale.',
 		description:
-			'An old gaming PC I bought from a friend to use as a home server, upgraded with a better GPU to run larger local LLMs. It runs 4 Python Discord bots (music and group chat bots) as systemd services with automatic restart on failure, managed over SSH and Tailscale.',
+			'An old gaming PC I bought from a friend to use as a home server, upgraded with a better GPU to run larger local LLMs. It runs containerized and background Linux services via Podman and systemd with automatic restart on failure, managed over SSH and Tailscale.',
 		category: 'homelab',
 		status: 'Deployed',
-		stack: ['Fedora Linux', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Local LLMs'],
+		stack: ['Fedora Linux', 'Podman', 'systemd', 'journalctl', 'SSH', 'Tailscale', 'Local LLMs'],
 		highlights: [
-			'Runs 4 Python Discord bots as persistent systemd services with automatic restart on failure, checking logs and diagnosing faults with journalctl',
-			'Managed remotely over SSH and Tailscale VPN (including iOS Shortcuts) with firewalld zone rules so no public ports are exposed',
+			'Operate a self-hosted Fedora Linux server managing containerized and background services via Podman and systemd units with automatic restart on failure, diagnosing service and SELinux faults through journalctl',
+			'Secured remote administration over key-authenticated SSH and Tailscale VPN (including iOS Shortcuts) with firewalld zone rules so no public ports are exposed',
 			'Upgraded the GPU on an old gaming PC so it could handle bigger local LLMs alongside homelab services'
 		],
 		featured: true
