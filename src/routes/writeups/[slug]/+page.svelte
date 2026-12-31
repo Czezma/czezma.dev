@@ -43,6 +43,15 @@
 					<p>{p}</p>
 				{/each}
 
+				{#if section.image}
+					<figure class="article-figure">
+						<img src={section.image.src} alt={section.image.alt} loading="lazy" />
+						{#if section.image.caption}
+							<figcaption>{section.image.caption}</figcaption>
+						{/if}
+					</figure>
+				{/if}
+
 				{#if section.code}
 					<div class="code-block">
 						{#if section.code.label}
@@ -164,6 +173,29 @@
 		color: var(--text-muted);
 		font-size: 0.97rem;
 		line-height: 1.72;
+	}
+
+	.article-figure {
+		margin: 0.35rem 0;
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		background: var(--bg-card);
+		border: 1px solid var(--border);
+	}
+
+	.article-figure img {
+		display: block;
+		width: 100%;
+		height: auto;
+		background: #07080a;
+	}
+
+	.article-figure figcaption {
+		padding: 0.7rem 0.95rem;
+		font-size: 0.84rem;
+		color: var(--text-muted);
+		line-height: 1.55;
+		border-top: 1px solid var(--border);
 	}
 
 	.code-block {

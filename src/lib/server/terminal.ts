@@ -116,7 +116,7 @@ function navFooter(p: Palette): string[] {
 		'',
 		rule(p, 'TRY OTHER ENDPOINTS'),
 		`  ${p.cyan}curl czezma.dev/projects${p.reset}   ${p.dim}C++ security tools & homelab builds${p.reset}`,
-		`  ${p.cyan}curl czezma.dev/homelab${p.reset}    ${p.dim}Fedora server, Pi-hole/Unbound & services${p.reset}`,
+		`  ${p.cyan}curl czezma.dev/homelab${p.reset}    ${p.dim}Fedora server, Cisco 3560-CX switch & Pi-hole/Unbound${p.reset}`,
 		`  ${p.cyan}curl czezma.dev/resume${p.reset}     ${p.dim}Education, certs, skills & experience${p.reset}`,
 		`  ${p.cyan}curl czezma.dev/writeups${p.reset}   ${p.dim}Technical writeups readable in your terminal${p.reset}`,
 		'',
@@ -140,8 +140,8 @@ function renderHome(p: Palette): string {
 		.join(`  ${p.dim}·${p.reset}  `);
 	lines.push(kv(p, 'Education', `${p.white}${education[0].school}${p.reset} ${p.dim}(A.S. CS, 4.0 GPA · ${education[0].period})${p.reset}`));
 	lines.push(kv(p, 'Certs', earnedCerts));
-	lines.push(kv(p, 'Homelab', `${p.muted}Fedora Linux · Podman · Pi-hole v6 + Unbound · SELinux · Tailscale${p.reset}`));
-	lines.push(kv(p, 'Stack', `${p.muted}C++17 (Winsock2), Linux, TCP/IP, DNS/DNSSEC, Wireshark, Nmap, systemd${p.reset}`));
+	lines.push(kv(p, 'Homelab', `${p.muted}Fedora Linux · Cisco 3560-CX · Podman · Pi-hole v6 + Unbound · Tailscale${p.reset}`));
+	lines.push(kv(p, 'Stack', `${p.muted}C++17 (Winsock2), Linux, Cisco IOS, TCP/IP, DNS/DNSSEC, Wireshark, Nmap${p.reset}`));
 	lines.push('');
 
 	lines.push(rule(p, 'FEATURED PROJECTS'));
@@ -203,7 +203,7 @@ function renderProjects(p: Palette): string {
 
 function renderHomelab(p: Palette): string {
 	const lines = headerBlock(p, '/homelab');
-	lines.push(rule(p, 'FEDORA HOME SERVER'));
+	lines.push(rule(p, 'FEDORA HOME SERVER & CISCO SWITCH'));
 	for (const l of wrapText(homelab.summary, WIDTH - 2, '  ')) {
 		lines.push(`${p.muted}${l}${p.reset}`);
 	}
@@ -335,6 +335,14 @@ function renderWriteupDetail(p: Palette, slug: string): { status: number; body: 
 		for (const para of sec.paragraphs) {
 			for (const l of wrapText(para, WIDTH - 2, '  ')) {
 				lines.push(`${p.muted}${l}${p.reset}`);
+			}
+			lines.push('');
+		}
+		if (sec.image) {
+			const cap = sec.image.caption ?? sec.image.alt;
+			lines.push(`  ${p.cyan}[Photo]${p.reset} ${p.dim}https://${site.domain}${sec.image.src}${p.reset}`);
+			for (const l of wrapText(cap, WIDTH - 4, '    ')) {
+				lines.push(`${p.dim}${l}${p.reset}`);
 			}
 			lines.push('');
 		}

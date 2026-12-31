@@ -34,6 +34,7 @@ export interface HomelabService {
 	security: string;
 	status: 'Running' | 'Planned';
 	summary: string;
+	writeupSlug?: string;
 }
 
 export interface EducationEntry {
@@ -58,11 +59,11 @@ export const site = {
 	role: 'CS Student & Aspiring Cybersecurity Analyst',
 	location: 'North Texas, USA',
 	availability: 'Seeking Summer 2027 IT / Cybersecurity Internship',
-	bio: 'CS student in North Texas (4.0 GPA, CompTIA Network+). I like figuring out how systems work under the hood and all the security measures behind them, mostly through my Fedora home server, Network+/Security+ study, and C++ projects.',
+	bio: 'CS student in North Texas (4.0 GPA, CompTIA Network+). I like figuring out how systems work under the hood and all the security measures behind them, mostly through my Fedora home server, Cisco 3560-CX switch, Network+/Security+ study, and C++ projects.',
 	about: [
 		"I'm finishing my Associate of Science in Computer Science at Grayson College (4.0 GPA, May 2027), then transferring to Southeastern Oklahoma State University in Fall 2027 for my B.S.",
 		"I got into IT and cybersecurity out of a genuine love for learning how tech works and what it takes to lock it down. While studying for Network+ and Security+, I've especially enjoyed digging into topics like Spanning Tree Protocol (STP), WPA2 vs. WPA3, symmetric and asymmetric encryption, and the math behind RSA.",
-		"At home, I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU to run larger local LLMs. A friend recommended Fedora as a good middle ground between CLI and GUI with faster updates than Ubuntu, and running it daily got me hands-on with SELinux, firewalld, systemd, and Podman. For Summer 2027, I'm looking for an internship where I can put my networking knowledge to work hands-on (or start wherever a team needs me and grow from there)."
+		"At home, I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU to run larger local LLMs, wired through a retired Cisco Catalyst 3560-CX switch I wiped and locked down over serial console. A friend recommended Fedora as a good middle ground between CLI and GUI with faster updates than Ubuntu, and running both daily got me hands-on with SELinux, firewalld, systemd, Podman, and Cisco IOS. For Summer 2027, I'm looking for an internship where I can put my networking knowledge to work hands-on (or start wherever a team needs me and grow from there)."
 	],
 	email: 'aidan.head.tech@gmail.com',
 	discordUserId: '406538571697356801',
@@ -101,7 +102,7 @@ export const skills = [
 	},
 	{
 		group: 'Networking',
-		items: ['TCP/IP', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'VRRP (Keepalived)', 'DHCP / APIPA', 'Subnetting', 'STP', 'WPA2 / WPA3', 'Network Troubleshooting']
+		items: ['TCP/IP', 'Cisco IOS (VLANs, STP)', 'DNS / DNSSEC', 'Pi-hole & Unbound', 'VRRP (Keepalived)', 'DHCP / APIPA', 'Subnetting', 'WPA2 / WPA3', 'Network Troubleshooting']
 	},
 	{
 		group: 'Tools & Security',
@@ -164,11 +165,28 @@ export const projects: Project[] = [
 		stack: ['Fedora Linux', 'Podman', 'Pi-hole v6', 'Unbound', 'Keepalived (VRRP)', 'DNSSEC', 'SELinux', 'firewalld', 'systemd'],
 		highlights: [
 			'Deployed containerized Pi-hole v6 paired with an Unbound recursive resolver on Fedora Linux behind firewalld and SELinux rules, filtering ~45,500 daily DNS queries against 1,570,000+ blocklisted domains (24.4% blocked) with automatic reboot recovery',
-			'Engineered active/passive DNS failover using Keepalived (VRRP Virtual IP) with automated health-check scripts across two nodes, maintaining uninterrupted DNS resolution for LAN endpoints during server reboots or maintenance',
+			'Engineered active/passive DNS failover using Keepalived (VRRP Virtual IP) with automated health-check scripts across two nodes, keeping DNS available to LAN endpoints through server reboots or maintenance',
 			'Set up nightly backups with a systemd timer and bash script that archives Pi-hole Teleporter exports, Unbound configs, firewalld zones, and semanage rules (14-day retention)'
 		],
 		repoUrl: 'https://github.com/Czezma/pihole-homelab',
 		writeupSlug: 'pihole-podman-fedora-selinux',
+		featured: true
+	},
+	{
+		slug: 'cisco-catalyst-3560cx-switch',
+		name: 'Cisco Catalyst 3560-CX Switch Setup & Hardening',
+		tagline: 'Wiped and locked down a used 12-port Cisco Catalyst switch (HERMES-SW01) over serial console and SSHv2.',
+		outcome: 'Turned a retired corporate 3560-CX into an SSHv2-only switch with Rapid PVST+, BPDU Guard on workstation ports, and unused jacks shut down in VLAN 999.',
+		description:
+			'Picked up a used fanless, fully managed Cisco Catalyst 3560-CX so I could practice Network+ and Security+ switching on real IOS hardware instead of only reading about it. Wiped the old corporate config over serial console, locked logins to SSHv2, and set up port controls across my desk.',
+		category: 'homelab',
+		status: 'Deployed',
+		stack: ['Cisco IOS', 'SSHv2', 'Rapid PVST+', 'BPDU Guard', 'VLANs', 'Serial Console'],
+		highlights: [
+			'Wiped a used Catalyst 3560-CX over serial console, assigned a static management IP after checking for conflicts via ARP, and restricted remote access to SSHv2 (2048-bit RSA), disabling Telnet and HTTP/HTTPS',
+			'Configured Rapid PVST+, PortFast and BPDU Guard on workstation ports, and a separate router uplink, shutting down unused ports and isolating them in VLAN 999'
+		],
+		writeupSlug: 'cisco-catalyst-3560cx-switch-hardening',
 		featured: true
 	},
 	{
@@ -192,20 +210,31 @@ export const projects: Project[] = [
 
 export const homelab = {
 	summary:
-		'I run Fedora on an old gaming PC I bought from a friend and upgraded with a better GPU for larger local LLMs. I picked Fedora for its CLI/GUI balance and faster release cadence compared to Ubuntu, and use it to host Pi-hole, private Discord bots, and networking experiments.',
+		'I run Fedora on an old gaming PC I bought from a friend (upgraded with a better GPU for larger local LLMs) alongside a hardened Cisco Catalyst 3560-CX switch (HERMES-SW01). I picked Fedora for its CLI/GUI balance and faster release cadence compared to Ubuntu, and use the lab for Pi-hole, private Discord bots, and hands-on networking and security projects.',
 	hostSpecs: [
-		{ label: 'Hardware', value: 'Repurposed Gaming PC (Upgraded GPU)' },
-		{ label: 'Host OS', value: 'Fedora Linux' },
-		{ label: 'Remote Access', value: 'SSH + Tailscale VPN' },
-		{ label: 'Security', value: 'SELinux Enforcing · firewalld Zones' }
+		{ label: 'Hardware', value: 'Repurposed Gaming PC + Cisco 3560-CX' },
+		{ label: 'Host OS', value: 'Fedora Linux · Cisco IOS 15.2' },
+		{ label: 'Remote Access', value: 'SSHv2 + Tailscale VPN' },
+		{ label: 'Security', value: 'SELinux Enforcing · firewalld · BPDU Guard' }
 	],
 	services: [
+		{
+			name: 'Cisco Catalyst 3560-CX Switch (HERMES-SW01)',
+			runtime: 'Cisco IOS 15.2(4)E2 · Fanless 12-Port GbE',
+			endpoint: '192.168.1.2 (Vlan1 SVI) · SSHv2 only',
+			security: '2048-bit RSA & DH · PortFast + BPDU Guard · VLAN 999 blackhole',
+			status: 'Running',
+			writeupSlug: 'cisco-catalyst-3560cx-switch-hardening',
+			summary:
+				'Fanless 12-port Gigabit switch connecting Fedora (Gi0/1), Chimera (Gi0/2), Aegis (Gi0/3), and my TV (Gi0/4) to the router uplink on Gi0/9. Wiped from an old corporate config over serial console, locked to SSHv2 only with Telnet and HTTP/HTTPS off, and hardened with Rapid PVST+, BPDU Guard, and unused ports shut down in VLAN 999.'
+		},
 		{
 			name: 'Pi-hole v6 Ad & Tracker Blocking',
 			runtime: 'Podman (podman-restart.service)',
 			endpoint: 'LAN DNS :53 (TCP/UDP) · Web UI :8080',
 			security: 'SELinux :Z mount · firewalld allowlist · hashed password',
 			status: 'Running',
+			writeupSlug: 'pihole-podman-fedora-selinux',
 			summary:
 				'Filters ~45,500 daily DNS queries across 6 Windows and iOS endpoints against 1,570,000+ blocklisted domains (24.4% blocked) inside Podman, forwarding allowed queries across the bridge to local Unbound.'
 		},
@@ -248,6 +277,16 @@ export const homelab = {
 	] as HomelabService[],
 	lessonsLearned: [
 		{
+			title: 'Old Cisco IOS SSH algorithms vs. modern OpenSSH',
+			detail:
+				'Even with a 2048-bit RSA key, SSHv2 forced, and Diffie-Hellman bumped to 2048 bits on IOS 15.2, modern OpenSSH rejected ssh-rsa, diffie-hellman-group14-sha1, and hmac-sha1 by default. Putting those flags under a single Host hermes block in ~/.ssh/config kept strong defaults everywhere else and let me ditch serial screen sessions.'
+		},
+		{
+			title: 'Access ports vs. uplinks in the live MAC table',
+			detail:
+				'Checking show mac address-table dynamic after wiring my desk showed 1 MAC on each access port (Gi0/1-4) and 20 MACs behind the router uplink on Gi0/9. It made it pretty clear why PortFast, BPDU Guard, and 1-MAC limits belong on edge ports, never on uplinks.'
+		},
+		{
 			title: 'SELinux port labels vs. firewalld',
 			detail:
 				'firewalld controls what network traffic can reach a port, while SELinux controls what local services are allowed to bind to. Running Unbound on port 5335 meant labeling 5335 (TCP/UDP) as dns_port_t with semanage before SELinux would let it start.'
@@ -284,12 +323,20 @@ export const homelab = {
 		}
 	],
 	roadmap: [
+		'Set up SPAN port mirroring on HERMES-SW01 (Gi0/8) to a zero-IP USB 3.0 GbE dongle on Fedora for Wireshark and Suricata/Zeek',
+		'Enable Switch Port Security (sticky MACs) on access ports Gi0/1-4 and move Fedora off Wi-Fi onto its Gi0/1 Gigabit link',
 		'Sync nightly backups off-host to my Windows PC or an external drive so they are not only stored on the server',
 		'Add time-windowed failure checks to Sentinel so spread-out password typos stop triggering false positives',
 		'Look into an opt-in Tailscale Exit Node or WireGuard split-tunnel for remote phone DNS without affecting friends on the tailnet',
 		'Set up basic uptime and disk usage monitoring on the Fedora server'
 	],
 	screenshots: [
+		{
+			src: '/images/homelab/cisco_3560cx_hermes.jpg',
+			title: 'Cisco Catalyst 3560-CX (HERMES-SW01) Deployed & Wired',
+			caption:
+				'Staged over RJ-45 serial console and wired with labeled Cat6 cables for Fedora (Gi0/1), Chimera (Gi0/2), Aegis (Gi0/3), my TV (Gi0/4), and the router uplink (Gi0/9).'
+		},
 		{
 			src: '/images/homelab/podman_dns_verification.png',
 			title: 'Podman Container & nslookup Verification',

@@ -3,6 +3,11 @@ export type WriteupCategory = 'homelab' | 'cybersecurity' | 'networking';
 export interface WriteupSection {
 	heading: string;
 	paragraphs: string[];
+	image?: {
+		src: string;
+		alt: string;
+		caption?: string;
+	};
 	code?: {
 		label?: string;
 		content: string;
@@ -27,6 +32,112 @@ export interface Writeup {
 }
 
 export const writeups: Writeup[] = [
+	{
+		slug: 'cisco-catalyst-3560cx-switch-hardening',
+		title: 'Setting Up & Hardening a Cisco Catalyst 3560-CX Switch (HERMES-SW01)',
+		date: '2026',
+		readTime: '5 min read',
+		category: 'homelab',
+		summary:
+			'Taking a used Cisco Catalyst WS-C3560CX-8TC-S from a leftover corporate config over serial console to a hardened SSHv2-only switch with Rapid PVST+, PortFast, BPDU Guard, and unused ports parked in a VLAN 999 blackhole.',
+		tags: ['Cisco IOS', 'Switching', 'SSHv2', 'STP / BPDU Guard', 'VLANs', 'Homelab'],
+		sections: [
+			{
+				heading: 'Why I Grabbed a Real Managed Switch',
+				paragraphs: [
+					'Studying for Network+ and Security+ gave me the theory behind Spanning Tree, VLANs, SSH hardening, and Layer 2 security, and I wanted actual enterprise CLI hardware at my desk instead of only reading about it.',
+					"I picked up a used fanless Cisco Catalyst WS-C3560CX-8TC-S (12 Gigabit ports, IOS 15.2) and named it HERMES-SW01 to match the Greek mythology theme across my machines (Chimera, Aegis, and Talos). Since it's fanless and pulls around 15-20W idle, it sits quietly right on top of my Fedora box."
+				],
+				image: {
+					src: '/images/homelab/cisco_3560cx_hermes.jpg',
+					alt: 'Cisco Catalyst 3560-CX switch (HERMES-SW01) sitting on top of the Fedora server with labeled Cat6 cables and active green link LEDs',
+					caption:
+						'HERMES-SW01 sitting on top of my Fedora server with labeled Cat6 cables for Fedora (Gi0/1), Chimera (Gi0/2), Aegis (Gi0/3), my TV (Gi0/4), and the router uplink (Gi0/9).'
+				}
+			},
+			{
+				heading: 'Serial Console Wipe & Baseline Checks',
+				paragraphs: [
+					'Like most retired corporate gear, it showed up with an old company config still sitting in flash (TACACS+, syslog, leftover VLANs) and unknown passwords. I hooked it up to my Fedora server with an FTDI USB-to-RJ45 console cable (/dev/ttyUSB0 at 9600 baud), wiped the old startup config and vlan.dat, and rebooted it back to factory defaults.',
+					'Before touching any settings, I ran show vlan brief and show post to make sure all 12 ports were cleanly back in VLAN 1 and that every hardware self-test (MA BIST, TCAM BIST, and PortASIC loopbacks) passed.'
+				]
+			},
+			{
+				heading: 'Staging Management Over Serial (SSHv2 Only)',
+				paragraphs: [
+					'Instead of plugging an unconfigured switch straight into my home network, I staged the management config over serial first. I set the hostname, killed DNS lookups for mistyped commands (no ip domain-lookup), turned on service password-encryption, set a hashed enable secret and local privilege-15 admin account, added an Authorized Access Only banner, and turned on logging synchronous with a 15-minute exec-timeout so idle sessions drop automatically.',
+					"For remote access, I generated a 2048-bit RSA keypair under home.arpa (RFC 8375), bumped the minimum Diffie-Hellman key size from 1024 to 2048 bits, locked line vty 0 15 down to SSHv2 only (no Telnet), and turned off the built-in HTTP/HTTPS web servers so there aren't old 2016 web interfaces sitting open."
+				],
+				code: {
+					label: 'Core management & SSHv2 hardening (HERMES-SW01)',
+					content: `hostname HERMES-SW01
+no ip domain-lookup
+service password-encryption
+no ip http server
+no ip http secure-server
+
+ip domain-name home.arpa
+username <admin> privilege 15 secret <hashed-secret>
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh dh min size 2048
+ip ssh time-out 60
+ip ssh authentication-retries 3
+banner motd #Authorized Access Only#
+
+line vty 0 15
+ transport input ssh
+ login local
+ logging synchronous
+ exec-timeout 15 0`
+				},
+				callout: {
+					title: 'Gotcha: IOS 15.2 vs. Modern OpenSSH',
+					body: "Before assigning 192.168.1.2 to interface vlan 1, I checked that it was free on my LAN with ping and ip neigh (since devices can firewall ICMP but still have to answer ARP), then reserved it on my router. When I went to test SSH, modern OpenSSH rejected IOS 15.2's older ssh-rsa, diffie-hellman-group14-sha1, and hmac-sha1 algorithms by default. Dropping those options into a single Host hermes block in ~/.ssh/config kept modern defaults everywhere else and let me ditch serial screen sessions for normal ssh hermes."
+				}
+			},
+			{
+				heading: 'Layer 2 Hardening & Wiring Everything Up',
+				paragraphs: [
+					'Once the router uplink on Gi0/9 went green and SSH worked, I wired up Fedora (Gi0/1), Chimera (Gi0/2), Aegis (Gi0/3), and my Hisense TV (Gi0/4), then checked show interfaces status and show mac address-table dynamic before shutting anything down. Seeing the live CAM table made access ports vs. uplinks click immediately: Gi0/1-4 each learned 1 MAC address (with the TV capping at 100 Mbps while everything else came up at Gigabit), while Gi0/9 learned 20 MACs sitting behind my home router.',
+					"After confirming which ports were live, I switched Spanning Tree to Rapid PVST+ (802.1w), created VLAN 999 (BLACKHOLE), and locked each port down based on what's plugged into it:"
+				],
+				bullets: [
+					'Access ports (Gi0/1-4): Set switchport mode access (turns off DTP so nothing can negotiate a trunk for VLAN hopping), plus spanning-tree portfast so PCs get online immediately and spanning-tree bpduguard enable to err-disable the port if a rogue switch or loop shows up',
+					'Router uplink (Gi0/9): Labeled UPLINK-ROUTER in VLAN 1 with no PortFast and no BPDU Guard since it connects upstream to the router and the rest of the house',
+					'SPAN port (Gi0/8): Labeled FEDORA-SPAN-RESERVED and left shutdown until I wire up the dedicated USB 3.0 GbE dongle for packet capture',
+					'Unused ports (Gi0/5-7, Gi0/10-12): Moved into VLAN 999 (BLACKHOLE) and shut down electrically so empty jacks are dead at both Layer 1 and Layer 2, then saved RAM to flash with copy running-config startup-config'
+				],
+				code: {
+					label: 'Verified port table (HERMES-SW01# show interfaces status)',
+					content: `Port      Name               Status       Vlan       Duplex  Speed Type
+Gi0/1     FEDORA-LAN         connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/2     CHIMERA            connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/3     AEGIS              connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/4     HISENSE-TV         connected    1          a-full  a-100 10/100/1000BaseTX
+Gi0/5     UNUSED-BLACKHOLE   disabled     999          auto   auto 10/100/1000BaseTX
+Gi0/6     UNUSED-BLACKHOLE   disabled     999          auto   auto 10/100/1000BaseTX
+Gi0/7     UNUSED-BLACKHOLE   disabled     999          auto   auto 10/100/1000BaseTX
+Gi0/8     FEDORA-SPAN-RESERV disabled     1            auto   auto 10/100/1000BaseTX
+Gi0/9     UPLINK-ROUTER      connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/10    UNUSED-BLACKHOLE   disabled     999          auto   auto 10/100/1000BaseTX
+Gi0/11    UNUSED-BLACKHOLE   disabled     999          auto   auto Not Present
+Gi0/12    UNUSED-BLACKHOLE   disabled     999          auto   auto Not Present`
+				}
+			},
+			{
+				heading: 'Next Up',
+				paragraphs: [
+					"With the switch hardened, labeled, and saved to flash, here's what I'm building on top of it next:"
+				],
+				bullets: [
+					'Set up a SPAN monitor session mirroring room traffic to Gi0/8 into a zero-IP USB 3.0 GbE adapter on Fedora for Wireshark, Suricata, and Zeek',
+					'Add Switch Port Security (sticky MAC limits and violation testing) on access ports Gi0/1-4',
+					"Move Fedora off its old USB Wi-Fi dongle and onto a clean static reservation over its Gi0/1 Gigabit link"
+				]
+			}
+		]
+	},
 	{
 		slug: 'beacon-cpp-tcp-network-monitor',
 		title: 'Building Beacon: A C++17 TCP Latency & Packet Loss Monitor with Winsock2',

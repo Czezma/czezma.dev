@@ -29,8 +29,8 @@
 	<div class="container">
 		<h1>Writeups</h1>
 		<p>
-			Notes from setting up my Fedora home server, troubleshooting firewalld and SELinux, and
-			building my C++ networking and security tools.
+			Notes from setting up my Fedora home server and Cisco 3560-CX switch, troubleshooting
+			firewalld and SELinux, and building my C++ networking and security tools.
 		</p>
 
 		<div class="filter-bar" role="tablist" aria-label="Filter writeups by topic">

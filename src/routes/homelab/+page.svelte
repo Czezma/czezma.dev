@@ -8,7 +8,7 @@
 	<title>Linux Homelab · {site.name} | {site.domain}</title>
 	<meta
 		name="description"
-		content="Fedora Linux homelab architecture, Podman container isolation, SELinux, firewalld, and Pi-hole DNS deployment by {site.name}."
+		content="Fedora Linux homelab, hardened Cisco Catalyst 3560-CX switch, Podman container isolation, SELinux, firewalld, and Pi-hole DNS deployment by {site.name}."
 	/>
 </svelte:head>
 
@@ -30,6 +30,50 @@
 				</div>
 			{/each}
 		</dl>
+	</section>
+
+	<!-- Switch Topology -->
+	<section>
+		<div class="section-header">
+			<h2>How My Desk Is Wired (HERMES-SW01)</h2>
+			<div class="arch-links mono">
+				<a href="/writeups/cisco-catalyst-3560cx-switch-hardening" class="section-link">
+					Read full writeup →
+				</a>
+			</div>
+		</div>
+
+		<div class="flow-diagram mono" aria-label="Cisco Catalyst 3560-CX desk switch layout">
+			<div class="flow-node">
+				<span class="node-kicker">Uplink · Gi0/9</span>
+				<strong>Home Router</strong>
+				<span class="node-meta">1 Gbps · VLAN 1 · 20 LAN/Wi-Fi MACs</span>
+			</div>
+
+			<span class="flow-arrow" aria-hidden="true">→</span>
+
+			<div class="flow-node flow-node-host">
+				<span class="node-kicker">Managed Switch</span>
+				<strong>Cisco 3560-CX (192.168.1.2)</strong>
+				<span class="node-meta">SSHv2 only · 2048-bit RSA/DH · Rapid PVST+</span>
+			</div>
+
+			<span class="flow-arrow" aria-hidden="true">→</span>
+
+			<div class="flow-node">
+				<span class="node-kicker">Access · Gi0/1–4</span>
+				<strong>Fedora · Chimera · Aegis · TV</strong>
+				<span class="node-meta">Access mode · PortFast + BPDU Guard</span>
+			</div>
+
+			<span class="flow-arrow" aria-hidden="true">→</span>
+
+			<div class="flow-node">
+				<span class="node-kicker">Locked & Reserved</span>
+				<strong>VLAN 999 · Gi0/8 SPAN</strong>
+				<span class="node-meta">Unused ports shutdown · SPAN ready</span>
+			</div>
+		</div>
 	</section>
 
 	<!-- DNS & Container Architecture Flow -->
@@ -104,6 +148,11 @@
 						</span>
 					</div>
 					<p class="service-summary">{svc.summary}</p>
+					{#if svc.writeupSlug}
+						<a href="/writeups/{svc.writeupSlug}" class="section-link mono service-writeup-link">
+							Read writeup →
+						</a>
+					{/if}
 					<dl class="service-meta mono">
 						<div>
 							<dt>Runtime</dt>
@@ -334,6 +383,11 @@
 		flex: 1;
 	}
 
+	.service-writeup-link {
+		align-self: flex-start;
+		font-size: 0.78rem;
+	}
+
 	.service-meta {
 		margin: 0;
 		padding-top: 0.75rem;
@@ -364,7 +418,7 @@
 
 	.shots-grid {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1rem;
 	}
 

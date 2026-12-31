@@ -79,9 +79,9 @@
 		<h2 class="resume-h2 mono">Summary</h2>
 		<p class="summary-text">
 			Computer Science student (4.0 GPA) with CompTIA Network+ certification and hands-on
-			experience in Linux server administration, high-availability DNS/networking, and C++
-			systems development. Seeking a Summer 2027 IT or cybersecurity internship to apply
-			networking and Linux skills on a team while continuing to grow technically.
+			experience in Linux server administration, Cisco IOS switching, high-availability
+			DNS/networking, and C++ systems development. Seeking a Summer 2027 IT or cybersecurity
+			internship to apply networking and Linux skills on a team.
 		</p>
 	</section>
 
